@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>저장 방식 4종 테스트</title>
+<meta name="claude:search" content="지도 앱에서 장소를 저장하는 네 가지 화면을 직접 눌러 비교하는 사용성 테스트용 프로토타입. 과제를 따라 저장하면 걸린 시간, 누른 횟수, 잘못 누른 횟수와 가장 편했던 방식이 기록되고, 참가자가 결과를 복사해 보내면 진행자 화면에서 합쳐진다. 한국어와 영어를 지원하는 비공식 디자인 제안 시안.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#fff;color:#17181c;font:16px/1.55 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em;word-break:keep-all;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;letter-spacing:inherit}
+button:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.page{max-width:640px;margin:auto;padding:36px 20px 48px}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px;font-weight:800;letter-spacing:-.03em}
+h2{font-size:20px;margin:36px 0 12px;font-weight:700}
+p{margin:0 0 12px}.dim{color:#5d616b}
+.go{display:block;width:100%;min-height:56px;border-radius:14px;background:#0a5cff;color:#fff;font-weight:700;font-size:18px}
+.sub{min-height:48px;padding:0 18px;border-radius:12px;background:#eef0f4;font-weight:600}
+.try{display:flex;width:100%;align-items:center;gap:14px;text-align:left;padding:14px 0;border-bottom:1px solid #e4e6eb;min-height:64px}
+.try b{display:block;font-size:17px}.try span{color:#5d616b;font-size:15px}.try i{margin-left:auto;flex:none;font-style:normal;color:#0a5cff;font-weight:600}
+.mid{min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.task{font-size:32px;line-height:1.25;font-weight:800;margin:6px 0 28px;letter-spacing:-.03em}
+.pick{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.pick>div{display:grid;gap:6px;grid-template-rows:1fr auto}.pick .p{align-self:stretch;display:flex;flex-direction:column;align-items:center}.pick .p{border-radius:14px;background:#eef0f4;padding:12px;font-weight:700}.pick .p small{display:block;font-weight:500;font-size:14px;color:#5d616b}.pick .vote{min-height:48px;border-radius:12px;background:#0a5cff;color:#fff;font-weight:700}
+.txt{display:block;margin:10px auto 0;min-height:44px;padding:0 12px;font-weight:600;color:#5d616b}
+.age{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 22px}.age button{min-height:50px;border-radius:12px;background:#eef0f4;font-weight:600;padding:0 4px;white-space:nowrap}.age [aria-pressed=true]{background:#17181c;color:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 28px}.seg button{min-height:52px;border-radius:12px;background:#eef0f4;font-weight:600}.seg [aria-pressed=true]{background:#17181c;color:#fff}
+.who{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid #e4e6eb}.who input{width:20px;height:20px}.who span{margin-left:auto;color:#5d616b;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:11px 4px;text-align:right;border-bottom:1px solid #e4e6eb}th:first-child,td:first-child{text-align:left}th{color:#5d616b;font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
+/* 테스트 화면: 1179×2556 원본 좌표 그대로 */
+#run{position:fixed;inset:0;background:#dfe2e8;overflow:clip}
+#st{position:absolute;width:1179px;height:2556px;transform-origin:0 0;background:url(base.jpg);overflow:hidden;user-select:none;-webkit-user-select:none;letter-spacing:-.02em;line-height:1.3}
+#st img{pointer-events:none;-webkit-user-drag:none}
+#st button,#st .abs{position:absolute}
+#say{position:absolute;left:0;right:0;top:0;background:#17181c;color:#fff;padding:2px 14px;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;z-index:5}
+#say span{flex:1}#say button{min-height:44px;padding:0 10px;color:#c9cdd6;font-weight:500}
+.pop{position:absolute;background:#fff;border-radius:44px;box-shadow:0 12px 60px rgba(0,0,0,.24),0 0 0 2px rgba(0,0,0,.05);animation:in .16s ease-out}
+@keyframes in{from{opacity:0;transform:scale(.97)}}
+.pop.out{animation:out .2s ease-in forwards;pointer-events:none}@keyframes out{to{opacity:0;transform:scale(.94)}}.hd.no{color:#74778a}
+#st .pop .dn2{right:0;top:0;height:120px;padding:0 40px;font-size:36px;font-weight:400;color:#0068ff;border-radius:0 44px 0 0}
+#st .wide .dn2{width:200px;padding:0;text-align:center;white-space:nowrap}
+.tip{position:absolute;width:44px;height:44px;background:#fff;top:-16px;transform:rotate(45deg);border-radius:8px 0 0 0}
+.tip.dn{top:auto;bottom:-16px;transform:rotate(225deg)}
+.hd{height:120px;padding:0 36px;color:#44474e;font-weight:400;font-size:36px;display:flex;align-items:center;gap:12px}
+.ck{display:grid;place-items:center;border-radius:50%;background:#0068ff}
+.off{background:#fff;border:4px solid #c3c5ca}
+.hs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;width:858px;height:236px;overscroll-behavior:contain}.hs::-webkit-scrollbar{display:none}
+#st .hs button{position:relative;flex:0 0 236px;height:226px;border-radius:32px;padding-top:20px;text-align:center;font-size:40px;font-weight:500}
+.hs img{width:122px;margin-left:12px;display:block;margin-inline:auto;mix-blend-mode:multiply}
+#st .on{background:#f0f6ff}.hs .on{color:#0068ff}
+.hs .ck{position:absolute;right:16px;top:16px;width:46px;height:46px}
+.vs{height:504px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.vs::-webkit-scrollbar{display:none}
+#st .vs button{position:relative;display:flex;align-items:center;width:100%;height:144px;padding:0 44px 0 32px;font-size:48px;font-weight:500;text-align:left}
+.vs img{width:108px;margin-right:18px;mix-blend-mode:multiply}.vs em,.lr em{font-style:normal;color:#8f9299;font-size:42px;margin-left:16px;font-weight:400}
+.vs .ck{width:56px;height:56px;margin-left:auto}
+.fade{position:absolute;pointer-events:none}
+.pl{border:3px solid #c5c8ce;border-radius:50%;display:grid;place-items:center;color:#55585f}
+.sheet{position:absolute;left:0;right:0;top:max(201px,var(--vt) + 50px);height:calc(var(--vt) + var(--vh) - max(201px,var(--vt) + 50px));background:#fff;border-radius:64px 64px 0 0;animation:up .24s ease-out}
+@keyframes up{from{transform:translateY(40%)}}
+.lr{height:159px;margin:0 54px;border-top:3px solid #eee;display:flex;align-items:center;font-size:46px;font-weight:500;width:calc(100% - 108px);text-align:left}
+#st .lr{position:relative}.lr img{width:104px;margin-right:12px}.lr .ck{width:60px;height:60px;margin-left:auto;margin-right:24px}
+.memo{margin:0 48px 60px}.memo div{height:234px;border-radius:40px;background:#f1f4f8;color:#8f9299;font-size:46px;padding:40px 58px}
+.memo span{display:inline-block;border:3px solid #dfe1e5;border-radius:60px;font-size:44px;padding:20px 38px;margin:30px 24px 0 0;color:#44474e}
+.toast{position:absolute;left:50%;top:calc(var(--vt) + var(--vh) - 300px);transform:translateX(-50%);background:rgba(23,24,28,.92);color:#fff;border-radius:60px;padding:28px 52px;font-size:42px;white-space:nowrap;z-index:9;pointer-events:none}
+</style></head><body>
+<main id="ui"></main>
+<section id="run" hidden><div id="st"></div><div id="say"><span></span><button id="quit">나가기</button></div></section>
+<script>
+{
+const $=s=>document.querySelector(s),ui=$('#ui'),st=$('#st'),run=$('#run');
+const VN={ko:{A:'현재 방식',B:'가로형 1 (별 아래)',C:'가로형 2 (지도 위)',D:'세로형'},en:{A:'Current design',B:'Row 1 (below the star)',C:'Row 2 (over the map)',D:'Column'}};
+const VT={ko:{A:'별 → 리스트 → 저장 버튼',B:'가로 바가 가게 정보 위에 열림',C:'가로 바가 지도 위에 열림',D:'세로 목록이 별 아래에 열림'},en:{A:'Star → list → Save button',B:'A row opens over the place details',C:'A row opens over the map',D:'A list opens below the star'}};
+const L=[['my',{ko:'내 장소',en:'My places'},4],['ramen',{ko:'라멘',en:'Ramen'},3],['meat',{ko:'고기',en:'BBQ'},2],['go',{ko:'갈곳',en:'To visit'},7],['kyu',{ko:'카페',en:'Cafe'},1]];
+const TX={ko:{
+multi:'다중 선택',savedN:n=>`${n}개 리스트에 저장됐어요`,saved:'저장됐어요',unsaved:'저장을 취소했어요',newl:'새 리스트',newl2:'새 리스트 만들기',memo:'메모를 남겨주세요.',nick:'별명',save:'저장',close:'닫기',place:'일도씨닭갈비 광화문점',kind:'닭갈비 • 서울 중구',nouse:'이 테스트에서는 쓰지 않아요',quit:'나가기',
+hi:'안녕하세요!<br>이름을 적어주세요',hiS:'별명도 괜찮아요. 이름과 나이대는 링크를 보낸 사람이 결과를 정리할 때만 봅니다.',age:'나이대',ages:['10대','20대','30대','40대','50대','60대','70대 이상'],name:'이름',go:'시작하기',
+h1:'어떤 저장이<br>가장 편할까요?',intro:'지도에서 가게를 저장하는 방법 네 가지를 비교합니다. 디자인 제안을 위한 비공식 시안이며 실제 네이버 지도가 아닙니다.',try:'써보기',retry:'다시 써보기',vote:'투표하기',change:'답 바꾸기',task:'1분 테스트 하기',rec:'이름, 나이대, 고른 답과 의견, 과제에서 걸린 시간과 누른 횟수만 기록합니다.',prof:'언어·이름 바꾸기',
+voteT:'가장 편한 방식에<br>투표해 주세요',voteS:'헷갈리면 그림을 눌러 다시 써볼 수 있어요.',tried:'써봤어요',tap:'눌러서 써보기',home:'처음으로',pick:'어느 방식이<br>가장 편했나요?',
+step:(i,j)=>`${i}번째 방식 / 4 · 과제 ${j} / 3`,ask:n=>`이 가게를<br>‘${n}’ 리스트에<br>저장해 주세요`,start:'시작',time:'누르면 바로 시간을 잽니다. 다 됐는데 창이 열려 있으면 창 바깥을 눌러 닫아주세요.',stop:'그만하기',bar:n=>`‘${n}’에 저장해 주세요`,
+voted:n=>`${n}에 투표했어요.`,cmT:'남기고 싶은<br>의견이 있나요?',cmS:'고른 이유, 불편했던 점, 바라는 점 모두 좋아요. 안 써도 괜찮아요.',mq:'지도 앱에서 한 가게를 두 리스트에 같이 저장해 본 적 있나요?',mo:['자주','가끔','없음'],cmL:'추가 의견',cmP:'자유롭게 적어주세요 (200자까지)',ok:'완료',
+end:'끝났어요.<br>고맙습니다.',endS:'마지막으로 <b>결과 복사</b>를 누르고, 링크를 보내준 사람에게 붙여넣어 보내주세요. 자동으로 전송되지 않아요.',copy:'결과 복사',copied:'복사됐어요',hold:'아래 글을 길게 눌러 전체 복사해 주세요.',other:'다른 사람도 답하기',msg:'저장 테스트 끝! 내 결과야'},
+en:{
+multi:'Multiple',savedN:n=>`Saved to ${n} lists`,saved:'Saved',unsaved:'Removed',newl:'New list',newl2:'Create a new list',memo:'Add a note.',nick:'Nickname',save:'Save',close:'Close',place:'Ildo-ssi Dakgalbi Gwanghwamun',kind:'Dakgalbi • Jung-gu, Seoul',nouse:'Not used in this test',quit:'Exit',
+hi:'Hello!<br>What’s your name?',hiS:'A nickname is fine. Only the person who sent you the link will see your name and age group.',age:'Age group',ages:['Under 20','20s','30s','40s','50s','60s','70+'],name:'Name',go:'Continue',
+h1:'Which way of saving feels easiest?',intro:'Compare four ways to save a place on a map. The place is a dakgalbi (spicy chicken) restaurant in Seoul. This is an unofficial design concept, not the real NAVER Map.',try:'Try it',retry:'Try again',vote:'Vote',change:'Change my vote',task:'Take the 1-minute test',rec:'We only record your name, age group, answers and comment, plus your time and number of taps in the tasks.',prof:'Change language or name',
+voteT:'Vote for the one that felt easiest',voteS:'Not sure? Tap a picture to try it again.',tried:'Tried',tap:'Tap to try',home:'Back to start',pick:'Which one felt easiest?',
+step:(i,j)=>`Design ${i} of 4 · Task ${j} of 3`,ask:n=>`Save this place to your “${n}” list`,start:'Start',time:'The timer starts when you tap. If the window is still open when you’re done, tap outside it to close.',stop:'Stop here',bar:n=>`Save it to “${n}”`,
+voted:n=>`You voted for ${n}.`,cmT:'Anything you’d like to add?',cmS:'Why you chose it, what felt awkward, what you’d like to see. You can also skip this.',mq:'Have you ever saved one place to two lists in a map app?',mo:['Often','Sometimes','Never'],cmL:'Comment',cmP:'Write anything (up to 200 characters)',ok:'Done',
+end:'All done.<br>Thank you!',endS:'One last step: tap <b>Copy my result</b> and paste it in a message to the person who sent you the link. It isn’t sent automatically.',copy:'Copy my result',copied:'Copied',hold:'Press and hold the text below to copy all of it.',other:'Let someone else answer',msg:'Done with the save test! Here’s my result'}};
+let lang='ko',V=VN.ko,VD=VT.ko,T=TX.ko;
+const setLang=l=>{lang=l==='en'?'en':'ko';V=VN[lang];VD=VT[lang];T=TX[lang];document.documentElement.lang=lang;$('#quit').textContent=T.quit;st.style.backgroundImage=lang==='en'?'url(base-en.jpg)':''};
+const nm=(i,l=lang)=>L.find(x=>x[0]===i)[1][l];
+/* 써보기에서는 최근에 쓴 리스트가 맨 앞 (과제에서는 비교가 공평하도록 순서 고정) */
+const FIX=L.map(l=>l[0]);let rec=[...FIX];
+const lists=()=>(goal||v==='A'?FIX:rec).map(i=>L.find(l=>l[0]===i));
+const ORD=['ABDC','BCAD','CDBA','DACB'],TASK=['my','ramen','kyu'];
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch{}};
+const HOST='save-proto-host-v2',ME='save-proto-me-v2';let log=load(HOST)||[],mine=load(ME),back=()=>home();
+const ck=(s,c='#fff')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const plus=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
+const mark=`<span class="ck">${ck(36)}</span>`;
+
+/* ---------- 저장 화면 엔진 ---------- */
+let ms=new Set(),multi=false,tapS=0,v,saved,open,sel,goal,t0,taps,miss,tDone,idle,tt,onEnd,ended;
+const fit=()=>{const w=innerWidth,h=innerHeight,b=$('#say').offsetHeight,H=h-b;
+  /* 실제 앱 비율을 지키며 줄인다. 낮은 화면이면 지도 윗부분만 덜 보여주고, 저장 창은 보이는 영역 안에 맞춘다 */
+  const s=w<600?Math.min(w/1179,H/1980):Math.min(w/1179,H/2556),vh=Math.min(2556,H/s),vt=Math.max(0,Math.min(2556-vh,920));
+  st.style.setProperty('--vt',vt+'px');st.style.setProperty('--vh',vh+'px');
+  st.style.transform=`translate(${(w-1179*s)/2}px,${b-vt*s}px) scale(${s})`};
+addEventListener('resize',()=>run.hidden||fit());
+const cnt=l=>l[2]+(ms.has(l[0])?1:0),hit=()=>!!goal&&ms.has(goal);
+const item=(l,on,num)=>`<button data-l="${l[0]}" class="${on?'on':''}"><img src="${l[0]}.png" alt="">${nm(l[0])}${num?`<em>${cnt(l)}</em>`:''}${dot(on)}</button>`;
+const dot=on=>on?mark:multi?`<span class="ck off">${ck(34,'#c3c5ca')}</span>`:'';
+const hdIn=()=>saved?`${ck(40,'#03a94d')}${ms.size>1?T.savedN(ms.size):T.saved}`:T.unsaved;
+const hd=()=>`<div class="hd ${saved?'':'no'}">${hdIn()}</div><button data-x="${multi?'done':'multi'}" class="dn2">${multi?T.ok:T.multi}</button>`;
+function horiz(top,dn){return `<div class="pop wide" data-in style="left:48px;top:${top}px;width:1083px;height:378px"><div class="tip ${dn?'dn':''}" style="left:881px"></div>${hd()}<div style="display:flex;padding-left:24px;position:relative"><div class="hs">${lists().map(l=>item(l,ms.has(l[0]))).join('')}</div><div class="fade" style="left:822px;top:0;width:60px;height:230px;background:linear-gradient(90deg,#fff0,#fff)"></div><button data-x="new" style="right:0;top:0;width:200px;height:226px;border-left:2px solid #ebecef;font-size:36px;font-weight:500;color:#55585f"><span class="pl" style="width:100px;height:100px;margin:0 auto 18px">${plus(54)}</span>${T.newl}</button></div></div>`}
+function vert(){return `<div class="pop" data-in style="left:451px;top:1486px;width:680px;height:744px;overflow:visible"><div class="tip" style="left:478px"></div>${hd()}<div class="vs">${lists().map(l=>item(l,ms.has(l[0]),1)).join('')}</div><div class="fade" style="left:0;right:0;top:574px;height:50px;background:linear-gradient(#fff0,#fff)"></div><button data-x="new" style="left:0;bottom:0;width:100%;height:120px;border-top:2px solid #ebecef;display:flex;align-items:center;gap:24px;padding:0 44px;font-size:44px;font-weight:500;color:#55585f"><span class="pl" style="width:64px;height:64px">${plus(38)}</span>${T.newl}</button></div>`}
+function sheet(){return `<div class="abs" style="inset:0;background:rgba(0,0,0,.5)" data-out></div><div class="sheet" data-in><img src="thumb.jpg" alt="" class="abs" style="left:48px;top:60px;width:144px;border-radius:36px"><div class="abs" style="left:228px;top:68px;font-size:46px;font-weight:600">${T.place}<div style="font-size:42px;font-weight:400;color:#55585f;margin-top:4px">${T.kind}</div></div><button data-x="close" aria-label="${T.close}" style="left:1035px;top:84px;width:96px;height:96px;border-radius:50%;background:#f0f1f4;display:grid;place-items:center"><svg width="52" height="52" viewBox="0 0 24 24" stroke="#33353b" stroke-width="2" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
+<div style="position:absolute;top:249px;left:0;right:0;bottom:calc(min(126px,var(--vh)*.05) + 176px);overflow-y:auto;overscroll-behavior:contain;border-top:3px solid #ebecef"><button data-x="new" class="lr" style="border:0;color:#8a8d94"><span class="pl" style="width:72px;height:72px;margin:0 38px 0 6px">${plus(44)}</span>${T.newl2}</button>${L.map(l=>`<button class="lr" data-l="${l[0]}"><img src="${l[0]}.png" alt="">${nm(l[0])}<em>${cnt(l)}</em><span class="ck ${sel.has(l[0])?'':'off'}">${ck(38,sel.has(l[0])?'#fff':'#c3c5ca')}</span></button>${sel.has(l[0])?MEMO():''}`).join('')}</div>
+<button data-x="save" style="left:48px;right:48px;bottom:min(126px,var(--vh)*.05);height:144px;border-radius:36px;font-size:48px;font-weight:500;background:${sel.size?'#0068ff;color:#fff':'#eff0f3;color:#9a9da4'}">${T.save}</button></div>`}
+function draw(){
+    st.innerHTML=`<img id="s0" src="star0.png" alt="" class="abs" style="left:899px;top:1358px" ${saved?'hidden':''}>`+'<button data-x="star" aria-label="'+T.save+'" style="left:885px;top:1344px;width:132px;height:132px;border-radius:50%"></button>'+(!open?'':v==='A'?sheet():v==='B'?horiz(1486):v==='C'?horiz(956,1):vert());
+  
+}
+/* 창은 그대로 두고 바뀐 표시만 갱신 (다시 그리면 창이 깜빡임) */
+const MEMO=()=>`<div class="memo"><div>${T.memo}</div><span>＋ ${T.nick}</span><span>＋ URL</span></div>`;
+function patch(){
+  $('#s0').hidden=!!saved;
+  st.querySelectorAll('[data-l]').forEach(b=>{const l=L.find(i=>i[0]===b.dataset.l),on=v==='A'?sel.has(l[0]):ms.has(l[0]),em=b.querySelector('em');
+    if(em)em.textContent=cnt(l);
+    if(v==='A'){const c=b.querySelector('.ck');c.classList.toggle('off',!on);c.innerHTML=ck(38,on?'#fff':'#c3c5ca');
+      const m=b.nextElementSibling?.matches('.memo')?b.nextElementSibling:null;if(on&&!m)b.insertAdjacentHTML('afterend',MEMO());if(!on&&m)m.remove()}
+    else{b.classList.toggle('on',on);b.querySelector('.ck')?.remove();b.insertAdjacentHTML('beforeend',dot(on))}});
+  const h=st.querySelector('.hd');if(h){h.innerHTML=hdIn();h.classList.toggle('no',!saved);const d=st.querySelector('.dn2');d.dataset.x=multi?'done':'multi';d.textContent=multi?T.ok:T.multi}
+  const b=st.querySelector('[data-x=save]');if(b){const ok=sel.size||had;b.style.background=ok?'#0068ff':'#eff0f3';b.style.color=ok?'#fff':'#9a9da4'}
+}
+let had=false,leaving=false;
+const slide=()=>{clearTimeout(idle);leaving=true;st.querySelector('.pop')?.classList.add('out');idle=setTimeout(shut,200)};
+function toast(m){st.querySelector('.toast')?.remove();st.insertAdjacentHTML('beforeend',`<div class="toast">${m}</div>`);clearTimeout(tt);tt=setTimeout(()=>st.querySelector('.toast')?.remove(),1500)}
+function set(x){const was=hit();ms=new Set(x);saved=ms.size?[...ms].pop():null;if(!hit())tDone=null;else if(!was||tDone===null)tDone=performance.now(),tapS=taps}
+function shut(){clearTimeout(idle);leaving=false;open=false;if(!goal&&v!=='A'&&saved)rec=[...ms,...rec.filter(i=>!ms.has(i))];draw();check()}
+const finish=(w=0)=>{if(ended)return;clearTimeout(idle);ended=true;const t={ms:Math.round(tDone-t0),ts:tapS,miss,f:taps};setTimeout(()=>onEnd(t),w)};
+function check(){if(hit()&&!open)finish(650)}
+st.addEventListener('click',e=>{
+  if(ended||leaving)return;taps++;
+  const b=e.target.closest('[data-x],[data-l]'),x=b?.dataset.x,l=b?.dataset.l;
+  if(open&&!e.target.closest('[data-in]')&&(x!=='star'||v==='A')){if(v==='A'){miss++;return}if(goal&&!hit())miss++;return slide()}
+  if(x==='star'){
+    if(open)return slide();
+    open=true;had=!!saved;multi=v!=='A'&&ms.size>1;if(v==='A')sel=new Set(ms);else if(!saved)set([goal?'my':rec[0]]);
+    draw();
+  }else if(l){
+    const from=v==='A'?sel:ms,off=from.has(l),n=new Set(from);off?n.delete(l):n.add(l);
+    if(goal&&(off?l===goal:l!==goal))miss++;
+    clearTimeout(idle);
+    if(v==='A'){sel=n;if(!n.size&&saved)set([]);patch()}
+    else if(multi){set(n);patch()}                 /* 여러 개 고르기: 창 유지 */
+    else if(off){set([]);patch();idle=setTimeout(()=>{slide();setTimeout(()=>{if(!open)toast(T.unsaved)},230)},500)} /* 취소: 닫고 알림 */
+    else{set([l]);patch();idle=setTimeout(slide,500)} /* 하나 고르면 바로 닫힘 */
+  }else if(x==='multi'){clearTimeout(idle);multi=true;patch()
+  }else if(x==='save'){
+    if(!sel.size&&!had){miss++;return}
+    set(sel);shut();if(!goal)toast(saved?T.saved:T.unsaved);
+  }else if(x==='done'){if(goal&&!hit())miss++;slide()
+  }else if(x==='close'){miss++;shut()}
+  else if(x==='new'){miss++;toast(T.nouse)}
+  else miss++;
+});
+function start(ver,g,msg,end){v=ver;goal=g;onEnd=end;saved=null;ms=new Set();multi=false;open=ended=false;sel=new Set();taps=miss=0;tDone=null;
+  $('#say span').textContent=msg;ui.hidden=true;run.hidden=false;draw();fit();t0=performance.now()}
+function show(h){clearTimeout(idle);run.hidden=true;ui.hidden=false;ui.innerHTML=h;scrollTo(0,0)}
+$('#quit').onclick=()=>back();
+
+/* ---------- 화면 흐름 ---------- */
+/* 결과 한 줄 코드: 친구가 복사해 보내면 진행자 화면에서 읽는다 */
+const enc=x=>btoa(String.fromCharCode(...new TextEncoder().encode(x))),dec=x=>new TextDecoder().decode(Uint8Array.from(atob(x),c=>c.charCodeAt(0))),esc=x=>x.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pack=R=>'ST1.'+enc(JSON.stringify([R.id,R.order,R.best,R.v?[...'ABCD'].map(k=>R.v[k].map(t=>[t.ms,t.ts,t.miss,t.f??t.ts])):0,R.c||'',R.n||'',R.l||'ko',R.m??-1,R.a??-1])).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function unpack(c){try{const [id,order,best,v,say,who,lg,mm,aa]=JSON.parse(dec(c.replace(/-/g,'+').replace(/_/g,'/'))),cm=typeof say==='string'?say.slice(0,200):'',n=typeof who==='string'?who.slice(0,20):'',l=lg==='en'?'en':'ko',m=[0,1,2].includes(mm)?mm:undefined,a=[0,1,2,3,4,5,6].includes(aa)?aa:undefined;
+  const num=x=>Number.isFinite(x)&&x>=0;
+  if(!/^[a-z0-9]{4,12}$/.test(id)||!ORD.includes(order)||!/^[ABCD]$/.test(best))return null;if(v===0)return{id,order,best,c:cm,n,l,m,a,v:null};if(v.length!==4||!v.every(x=>x.length===3&&x.every(t=>(t.length===3||t.length===4)&&t.every(num))))return null;
+  return{id,order,best,c:cm,n,l,m,a,v:Object.fromEntries([...'ABCD'].map((k,i)=>[k,v[i].map(t=>({ms:t[0],ts:t[1],miss:t[2],f:t[3]??t[1]}))]))}}catch{return null}}
+async function copy(x,btn,box){try{await navigator.clipboard.writeText(x);btn.textContent=T.copied}catch{box.innerHTML=`<p class="dim" style="margin-top:12px">${T.hold}</p><textarea readonly></textarea>`;const a=box.querySelector('textarea');a.value=x;a.select()}}
+const PROF='save-proto-profile-v1';let prof=load(PROF),owner=false;
+/* 결과 보기는 이 페이지 주인에게만 보인다 */
+(async()=>{try{const u=await window.claude?.use?.('user');owner=(await u?.isOwner())??false;if(owner&&$('#own'))home()}catch{}})();
+function hello(name=prof?.n||'',age=prof?.a){back=()=>hello();const lb=(l,x)=>`<button type="button" class="sub" data-lang="${l}" aria-pressed="${lang===l}" style="flex:1;${lang===l?'background:#17181c;color:#fff':''}">${x}</button>`;
+  show(`<form class="page mid"><div class="row" style="margin:0 0 28px">${lb('ko','한국어')}${lb('en','English')}</div><div class="task" style="margin-bottom:8px">${T.hi}</div><p class="dim">${T.hiS}</p><input id="nm" maxlength="20" autocomplete="off" aria-label="${T.name}" placeholder="${T.name}" style="width:100%;height:56px;border:1px solid #c9ccd4;border-radius:12px;padding:0 14px;font:inherit;margin:8px 0 18px"><b id="al">${T.age}</b><div class="age" role="group" aria-labelledby="al">${T.ages.map((x,i)=>`<button type="button" data-a="${i}" aria-pressed="${age===i}">${x}</button>`).join('')}</div><button class="go">${T.go}</button></form>`);
+  $('#nm').value=name;ui.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{const x=$('#nm').value;setLang(b.dataset.lang);hello(x,age)});
+  ui.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{age=+b.dataset.a;ui.querySelectorAll('[data-a]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('form').onsubmit=e=>{e.preventDefault();prof={l:lang,n:$('#nm').value.trim(),a:age??undefined};store(PROF,prof);if(mine){mine.n=prof.n;mine.a=prof.a;mine.l=lang;save(mine)}home()}}
+const add=R=>{const i=log.findIndex(r=>r.id===R.id);if(i>=0){R.off=log[i].off;log[i]=R}else log.push(R);store(HOST,log)};
+/* 한 사람 = 한 표: 같은 기기에서 다시 하면 새 답으로 바뀐다 */
+const end=R=>{R.n=prof.n;R.a=prof.a;R.l=lang;if(mine){R.id=mine.id;R.c??=mine.c;R.m??=mine.m;if(!R.v&&mine.v){R.v=mine.v;R.order=mine.order}}save(R);ask(R)};
+const save=R=>{mine=R;store(ME,R);add(R)};
+function ask(R){back=()=>ask(R);show(`<div class="page mid"><p class="dim">${T.voted(V[R.best])}</p><h2 id="mq" style="margin:10px 0 0">${T.mq}</h2><div class="seg" role="group" aria-labelledby="mq">${T.mo.map((x,i)=>`<button data-m="${i}" aria-pressed="${R.m===i}">${x}</button>`).join('')}</div><h2 style="margin:0 0 4px">${T.cmT.replace('<br>',' ')}</h2><p class="dim">${T.cmS}</p><textarea id="cm" maxlength="200" aria-label="${T.cmL}" placeholder="${T.cmP}" style="border:1px solid #c9ccd4;border-radius:12px;padding:12px;margin:8px 0 14px;font-family:inherit"></textarea><button class="go" id="ok">${T.ok}</button></div>`);
+  $('#cm').value=R.c||'';ui.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{R.m=+b.dataset.m;ui.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});$('#ok').onclick=()=>{R.c=$('#cm').value.trim();save(R);done(R)}}
+function home(){back=home;const K=Object.keys(V);
+  show(`<div class="page"><h1>${T.h1}</h1><p class="dim">${T.intro}</p>
+<div style="margin-top:14px">${K.map(k=>`<button class="try" data-k="${k}"><div><b>${V[k]}</b><span>${VD[k]}</span></div><i>${seen.has(k)?T.retry:T.try}</i></button>`).join('')}</div>
+<button class="go" id="f" style="margin-top:22px">${mine?T.change:T.vote}</button><button class="sub" id="t" style="display:block;width:100%;margin-top:10px;min-height:56px;font-size:17px">${T.task}</button>
+${owner?`<button class="txt" id="r">결과 보기 (${log.length}명) · 주인장에게만 보임</button>`:'<span id="own"></span>'}<button class="txt" id="pf" style="margin-top:0">${T.prof}</button><p class="dim" style="font-size:15px;margin-top:14px">${T.rec}</p></div>`);
+  ui.querySelectorAll('.try').forEach(b=>b.onclick=()=>{seen.add(b.dataset.k);start(b.dataset.k,null,V[b.dataset.k],()=>{})});
+  $('#f').onclick=()=>vote(mine?{...mine}:blank(),T.voteT);$('#t').onclick=test;$('#pf').onclick=()=>hello();if(owner)$('#r').onclick=()=>host()}
+const seen=new Set();
+function done(R){show(`<div class="page mid"><h1>${T.end}</h1><p>${T.endS}</p><button class="go" id="c" style="margin-top:20px">${T.copy}</button><div id="o"></div><button class="txt" id="x">${T.change}</button><button class="txt" id="h" style="margin-top:0">${T.home}</button><button class="txt" id="nx" style="margin-top:0">${T.other}</button></div>`);
+  $('#nx').onclick=()=>{mine=null;store(ME,null);seen.clear();rec=[...FIX];hello('',null)};
+  $('#h').onclick=home;$('#x').onclick=()=>vote({...R},T.voteT);
+  $('#c').onclick=e=>copy(T.msg+'\n'+pack(R),e.currentTarget,$('#o'))}
+const blank=()=>{const order=ORD[Math.floor(Math.random()*4)];return{id:Math.random().toString(36).slice(2,10).padEnd(4,'0'),order,v:null}};
+function vote(R,title){back=()=>vote(R,title);
+  show(`<div class="page"><div class="task" style="margin-bottom:8px">${title}</div><p class="dim">${T.voteS}</p><div class="pick">${[...R.order].map(k=>`<div><button class="p" data-r="${k}">${thumb(k)}${V[k]}<small>${seen.has(k)?T.tried:T.tap}</small></button><button class="vote" data-k="${k}" aria-label="${T.vote}: ${V[k]}">${T.vote}</button></div>`).join('')}</div><button class="txt" id="x">${T.home}</button></div>`);
+  $('#x').onclick=home;
+  ui.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{seen.add(b.dataset.r);start(b.dataset.r,null,V[b.dataset.r],()=>{})});
+  ui.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{R.best=b.dataset.k;end(R)})}
+function test(){const R=blank(),o=[...R.order];R.v={};let i=0,j=0;
+  const next=()=>{const k=o[i],g=TASK[j];
+    show(`<div class="page mid"><p class="dim">${T.step(i+1,j+1)}</p><div class="task">${T.ask(nm(g))}</div><button class="go" id="n">${T.start}</button><p class="dim" style="margin-top:14px">${T.time}</p><button class="txt" id="x">${T.stop}</button></div>`);
+    $('#x').onclick=home;
+    $('#n').onclick=()=>{back=home;seen.add(k);start(k,g,T.bar(nm(g)),r=>{(R.v[k]??=[]).push(r);j++;if(j>2){j=0;i++}i<4?next():pick()})}};
+  const pick=()=>vote(R,T.pick);
+  next()}
+function thumb(k){const p={A:[4,22,92,176],B:[4,116,92,28],C:[4,77,92,28],D:[38,116,58,58]}[k];
+  return `<svg viewBox="0 0 100 200" style="display:block;width:100%;max-height:230px;margin-bottom:8px" aria-hidden="true"><rect width="100" height="200" rx="10" fill="#dcead9"/><rect y="100" width="100" height="100" fill="#fff"/><rect x="6" y="107" width="44" height="5" rx="2" fill="#9ea2ab"/><circle cx="80" cy="110" r="4" fill="#03a94d"/><rect x="6" y="152" width="88" height="40" rx="5" fill="#e3c9b5"/><rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" rx="6" fill="#0a5cff"/></svg>`}
+const cell=x=>x.replace(/\s+/g,' ').replace(/^[=+\-@]/,"'$&"),one=r=>cell(r.c||'');
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const who=(r,i)=>r.n||`참가자 ${i+1}`,ageOf=r=>TX.ko.ages[r.a]||'';
+function host(msg=''){const V=VN.ko,nm=i=>L.find(l=>l[0]===i)[1].ko;back=()=>host();const all=log.filter(r=>!r.off),use=all.filter(r=>r.v),n=use.length,K=Object.keys(V);
+  const S=K.map(k=>{const a=use.flatMap(r=>r.v[k]);return{k,s:avg(a.map(t=>t.ms))/1000,t:avg(a.map(t=>t.ts)),f:avg(a.map(t=>t.f??t.ts)),m:avg(a.map(t=>t.miss)),b:all.filter(r=>r.best===k).length}});
+  show(`<div class="page"><h1>결과 보기</h1><h2>친구 결과 합치기</h2><textarea id="in" aria-label="친구가 보낸 결과" placeholder="친구가 보낸 메시지를 그대로 붙여넣으세요. 여러 명 것을 한꺼번에 넣어도 돼요." style="border:1px solid #c9ccd4;border-radius:12px;padding:12px;margin:0;font-family:inherit"></textarea><div class="row" style="margin-top:8px"><button class="sub" id="add" style="background:#0a5cff;color:#fff">결과 추가</button></div><p id="msg" role="status" style="margin-top:10px;font-weight:600">${msg}</p>
+<h2>투표 ${all.length}명</h2>${all.length?`<table><thead><tr><th>방식</th><th>가장 편함</th></tr></thead><tbody>${S.map(r=>`<tr><td>${V[r.k]}</td><td>${r.b}명</td></tr>`).join('')}</tbody></table>`:'<p class="dim">친구가 보낸 결과를 넣으면 여기에 표가 생깁니다.</p>'}
+${all.some(r=>r.a>=0)?`<h2>나이대별 투표</h2><table><thead><tr><th>나이대</th><th>현재</th><th>가로 1</th><th>가로 2</th><th>세로</th></tr></thead><tbody>${TX.ko.ages.map((x,i)=>{const g=all.filter(r=>r.a===i);return g.length?`<tr><td>${x} (${g.length}명)</td>${K.map(k=>`<td>${g.filter(r=>r.best===k).length}</td>`).join('')}</tr>`:''}).join('')}</tbody></table>`:''}
+${n?`<h2>과제 기록 ${n}명</h2><table><thead><tr><th>방식</th><th>시간</th><th>저장까지</th><th>닫기까지</th><th>실수</th></tr></thead><tbody>${S.map(r=>`<tr><td>${V[r.k]}</td><td>${r.s.toFixed(1)}초</td><td>${r.t.toFixed(1)}번</td><td>${r.f.toFixed(1)}번</td><td>${r.m.toFixed(1)}</td></tr>`).join('')}</tbody></table>
+<h2>과제별 저장 시간</h2><table><thead><tr><th>방식</th>${TASK.map(g=>`<th>${nm(g)}</th>`).join('')}</tr></thead><tbody>${K.map(k=>`<tr><td>${V[k]}</td>${TASK.map((_,i)=>`<td>${(avg(use.map(r=>r.v[k][i].ms))/1000).toFixed(1)}초</td>`).join('')}</tr>`).join('')}</tbody></table>
+<p class="dim" style="margin-top:14px;font-size:15px">과제 하나당 평균입니다. 시간은 맞는 리스트에 저장된 순간까지예요. 저장까지와 닫기까지는 누른 횟수입니다. ‘카페’는 새 방식에서 스크롤해야 보입니다. 사람 수가 적으면 경향으로만 봐주세요.</p>`:''}
+${all.some(r=>r.m>=0)?`<h2>두 리스트에 같이 저장해 본 적</h2><table><thead><tr>${TX.ko.mo.map(x=>`<th style="text-align:left">${x}</th>`).join('')}</tr></thead><tbody><tr>${TX.ko.mo.map((_,i)=>`<td style="text-align:left">${all.filter(r=>r.m===i).length}명</td>`).join('')}</tr></tbody></table>`:''}
+${all.some(r=>r.c)?`<h2>의견</h2>${log.map((r,i)=>r.off||!r.c?'':`<p style="margin:0;padding:12px 0;border-bottom:1px solid #e4e6eb;overflow-wrap:anywhere"><span class="dim" style="display:block;font-size:15px">${esc(who(r,i))}${ageOf(r)?` · ${ageOf(r)}`:''} · ${V[r.best]} 선택</span>${esc(r.c)}</p>`).join('')}`:''}
+${log.length?`<h2>참가자</h2>${log.map((r,i)=>`<label class="who"><input type="checkbox" data-i="${i}" ${r.off?'':'checked'}>${esc(who(r,i))}${ageOf(r)?` · ${ageOf(r)}`:''}<span>${V[r.best]}${r.v?'':' · 투표만'}</span></label>`).join('')}<p class="dim" style="margin-top:10px;font-size:15px">체크를 끄면 평균에서만 빠지고 기록은 남아요.</p><div class="row"><button class="sub" id="c">표로 복사</button></div><div id="o"></div>`:''}
+<p class="dim" style="margin-top:18px;font-size:15px">결과는 이 브라우저에만 저장됩니다. 친구가 보낸 메시지는 지우지 말고 남겨두세요.</p><div class="row">${mine?'<button class="sub" id="m">내 결과 복사</button>':''}<button class="sub" id="h">처음으로</button></div><div id="mo"></div></div>`);
+  $('#add').onclick=()=>{let ok=0,dup=0,up=0;for(const m of $('#in').value.matchAll(/ST1\.([\w-]+)/g)){const R=unpack(m[1]);if(!R)continue;const at=log.findIndex(r=>r.id===R.id);if(at>=0){if(pack(log[at])===m[0])dup++;else{R.off=log[at].off;log[at]=R;up++}continue}log.push(R);ok++}
+    store(HOST,log);host(ok||up?`${ok}명 추가${up?`, ${up}명은 새 답으로 바꿨어요.`:'했어요.'}${dup?` 이미 있는 ${dup}명은 건너뛰었어요.`:''}`:dup?'이미 추가한 결과예요.':'결과를 찾지 못했어요. 친구가 보낸 메시지를 전부 복사했는지 확인해 주세요.')};
+  $('#h').onclick=home;if(mine)$('#m').onclick=e=>copy(T.msg+'\n'+pack(mine),e.currentTarget,$('#mo'));
+  ui.querySelectorAll('.who input').forEach(b=>b.onchange=()=>{log[b.dataset.i].off=!b.checked;store(HOST,log);const y=scrollY;host();scrollTo(0,y)});
+  if(log.length)$('#c').onclick=e=>copy(['참가자\t나이대\t순서\t방식\t과제\t시간(초)\t저장까지\t닫기까지\t실수\t가장 편함\t두 리스트 저장\t의견',...log.flatMap((r,p)=>r.off?[]:!r.v?[[cell(who(r,p)),ageOf(r),'','','투표만','','','','',V[r.best],TX.ko.mo[r.m]||'',one(r)].join('\t')]:[...r.order].flatMap((k,q)=>r.v[k].map((t,i)=>[cell(who(r,p)),ageOf(r),q+1,V[k],nm(TASK[i]),(t.ms/1000).toFixed(2),t.ts,t.f??t.ts,t.miss,V[r.best],TX.ko.mo[r.m]||'',one(r)].join('\t'))))].join('\n'),e.currentTarget,$('#o'))}
+setLang(prof?.l||(/^ko/i.test(navigator.language||'')?'ko':'en'));
+prof?home():hello();
+}
+</script></body></html>
