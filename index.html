@@ -45,7 +45,6 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 #say button{min-width:44px;height:44px;pointer-events:auto;font-size:0;flex:none}#say button::before{content:attr(data-t);display:block;font-size:13px;font-weight:600;color:#fff}
 .pop{position:absolute;background:#fff;border-radius:44px;box-shadow:0 12px 60px rgba(0,0,0,.24),0 0 0 2px rgba(0,0,0,.05);animation:in .16s ease-out}
 @keyframes in{from{opacity:0;transform:scale(.97)}}
-#st .hop{animation:hop .4s ease-out}@keyframes hop{0%{box-shadow:0 0 0 0 #03a94d80}100%{box-shadow:0 0 0 44px #03a94d00}}
 .pop.out{animation:out .2s ease-in forwards;pointer-events:none}@keyframes out{to{opacity:0;transform:scale(.94)}}.hd.no{color:#74778a}
 #st .pop .dn2{right:0;top:0;height:120px;padding:0 40px;font-size:36px;font-weight:400;color:#0068ff;border-radius:0 44px 0 0}
 #st .wide .dn2{width:200px;padding:0;text-align:center;white-space:nowrap}
@@ -144,8 +143,6 @@ function patch(){
   const h=st.querySelector('.hd');if(h){h.innerHTML=hdIn();h.classList.toggle('no',cleared&&!saved);const d=st.querySelector('.dn2');d.dataset.x=multi?'done':'multi';d.textContent=multi?T.ok:T.multi}
   const b=st.querySelector('[data-x=save]');if(b){const ok=sel.size||had;b.style.background=ok?'#0068ff':'#eff0f3';b.style.color=ok?'#fff':'#9a9da4'}
 }
-/* 저장된 순간의 '톡': 진동이 되는 폰은 진동, 모두에게는 별이 한 번 튄다 */
-const buzz=()=>{try{navigator.vibrate?.(12)}catch{}const b=st.querySelector('[data-x=star]');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')};
 let had=false,leaving=false;
 const slide=()=>{clearTimeout(idle);leaving=true;st.querySelector('.pop')?.classList.add('out');idle=setTimeout(shut,200)};
 function toast(m){st.querySelector('.toast')?.remove();st.insertAdjacentHTML('beforeend',`<div class="toast">${m}</div>`);clearTimeout(tt);tt=setTimeout(()=>st.querySelector('.toast')?.remove(),1500)}
@@ -166,13 +163,13 @@ st.addEventListener('click',e=>{
     if(goal&&(off?l===goal:l!==goal))miss++;
     clearTimeout(idle);
     if(v==='A'){sel=n;if(!n.size&&saved)set([]);patch()}
-    else if(multi){set(n);patch();if(!off)buzz()}                 /* 여러 개 고르기: 창 유지 */
+    else if(multi){set(n);patch()}                 /* 여러 개 고르기: 창 유지 */
     else if(off){cleared=true;set([]);patch();idle=setTimeout(()=>{slide();setTimeout(()=>{if(!open)toast(T.unsaved)},230)},500)} /* 취소: 닫고 알림 */
-    else{set([l]);patch();buzz();idle=setTimeout(slide,500)} /* 하나 고르면 바로 닫힘 */
+    else{set([l]);patch();idle=setTimeout(slide,500)} /* 하나 고르면 바로 닫힘 */
   }else if(x==='multi'){clearTimeout(idle);multi=true;patch()
   }else if(x==='save'){
     if(!sel.size&&!had){miss++;return}
-    set(sel);shut();if(saved)buzz();if(!goal)toast(saved?T.saved:T.unsaved);
+    set(sel);shut();if(!goal)toast(saved?T.saved:T.unsaved);
   }else if(x==='done'){if(goal&&!hit())miss++;slide()
   }else if(x==='close'){miss++;shut()}
   else if(x==='new'){miss++;toast(T.nouse)}
