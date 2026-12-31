@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>결과 받을 메일 설정</title>
+<style>body{margin:0;font:16px/1.6 "Apple SD Gothic Neo",sans-serif;color:#17181c;word-break:keep-all}main{max-width:480px;margin:auto;padding:36px 20px}h1{font-size:28px;line-height:1.25;margin:0 0 10px}p,li{color:#44474e}input{box-sizing:border-box;width:100%;height:56px;font:inherit;border:1px solid #c9ccd4;border-radius:12px;padding:0 14px;margin:14px 0}button{width:100%;height:56px;border:0;border-radius:14px;background:#0a5cff;color:#fff;font:700 18px "Apple SD Gothic Neo",sans-serif}ol{padding-left:22px}</style></head>
+<body><main><h1>결과 받을 메일 설정</h1><p>테스트 결과를 받을 이메일을 적고 버튼을 누르세요. 적은 주소는 이 페이지에 저장되지 않고 FormSubmit(formsubmit.co)으로만 전송됩니다.</p>
+<form id="f" method="POST"><input id="m" type="email" required autocomplete="email" placeholder="이메일" aria-label="이메일"><input type="hidden" name="message" value="저장 테스트 메일 연결"><button>확인 메일 받기</button></form>
+<ol><li>메일함에서 FormSubmit이 보낸 메일을 열어 승인 버튼을 누르세요. 안 보이면 스팸함도 확인하세요.</li><li>이메일 대신 쓰라고 알려주는 긴 문자열을 복사하세요.</li><li>그 문자열을 Claude 대화에 붙여주세요.</li></ol></main>
+<script>document.getElementById('f').onsubmit=e=>{e.target.action='https://formsubmit.co/'+encodeURIComponent(document.getElementById('m').value.trim()).replace('%40','@')}</script></body></html>
