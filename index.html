@@ -78,7 +78,7 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 {
 const $=s=>document.querySelector(s),ui=$('#ui'),st=$('#st'),run=$('#run');
 const VN={ko:{A:'기존 방식',B:'가로형 1',C:'가로형 2',D:'세로형'},en:{A:'Current design',B:'Row 1',C:'Row 2',D:'Column'}};
-const VT={ko:{A:'별 → 리스트 → 저장 버튼',B:'가로 바가 가게 정보 위에 열림',C:'가로 바가 지도 위에 열림',D:'세로 목록이 별 아래에 열림'},en:{A:'Star → list → Save button',B:'A row opens over the place details',C:'A row opens over the map',D:'A list opens below the star'}};
+const VT={ko:{A:'별 → 리스트 → 저장 버튼',B:'별을 누르면 바로 저장, 가로 목록',C:'동그라미로 고른 뒤 저장, 가로 목록',D:'별을 누르면 바로 저장, 세로 목록'},en:{A:'Star → list → Save button',B:'Star saves right away, lists in a row',C:'Pick with circles, then save, lists in a row',D:'Star saves right away, lists in a column'}};
 const L=[['my',{ko:'내 장소',en:'My places'},4],['ramen',{ko:'라멘',en:'Ramen'},3],['meat',{ko:'고기',en:'BBQ'},2],['go',{ko:'갈곳',en:'To visit'},7],['kyu',{ko:'카페',en:'Cafe'},1]];
 const TX={ko:{
 where:'어디에 저장할까요?',whereN:'여러 개 골라주세요',multi:'다중 선택',saved:'저장됐어요',unsaved:'저장을 취소했어요',newl:'새 리스트',newl2:'새 리스트 만들기',memo:'메모를 남겨주세요.',nick:'별명',save:'저장',close:'닫기',place:'일도씨닭갈비 광화문점',kind:'닭갈비 • 서울 중구',nouse:'이 테스트에서는 쓰지 않아요',quit:'‹ 뒤로',skip:'다음 버전 ›',
@@ -118,29 +118,30 @@ const fit=()=>{const w=innerWidth,h=innerHeight,H=h;
 addEventListener('resize',()=>run.hidden||fit());
 const cnt=l=>l[2]+(ms.has(l[0])?1:0),hit=()=>!!goal&&ms.has(goal);
 const item=(l,on,num)=>`<button data-l="${l[0]}" class="${on?'on':''}"><img src="${l[0]}.png" alt="">${nm(l[0])}${num?`<em>${cnt(l)}</em>`:''}${dot(on)}</button>`;
-const dot=on=>on?mark:'';
-const hdIn=()=>saved?`${ck(40,'#03a94d')}${T.saved}`:multi?T.whereN:cleared?T.unsaved:T.where;
-const hd=()=>`<div class="hd ${cleared&&!saved?'no':''}">${hdIn()}</div><button data-x="${multi?'done':'multi'}" class="dn2">${multi?T.ok:T.multi}</button>`;
-function horiz(top,dn){return `<div class="pop wide" data-in style="left:48px;top:${top}px;width:1083px;height:378px"><div class="tip ${dn?'dn':''}" style="left:881px"></div>${hd()}<div style="display:flex;padding-left:24px;position:relative"><div class="hs">${lists().map(l=>item(l,ms.has(l[0]))).join('')}</div><div class="fade" style="left:822px;top:0;width:60px;height:230px;background:linear-gradient(90deg,#fff0,#fff)"></div><button data-x="new" style="right:0;top:0;width:200px;height:226px;border-left:2px solid #ebecef;font-size:36px;font-weight:500;color:#55585f"><span class="pl" style="width:100px;height:100px;margin:0 auto 18px">${plus(54)}</span>${T.newl}</button></div></div>`}
+/* 고르는 중(가로형 2, 다중 선택)에는 체크 없는 동그라미, 평소에는 저장된 곳에만 체크 */
+const dot=on=>v==='C'||multi?`<span class="ck ${on?'':'off'}"></span>`:on?mark:'',cur=()=>v==='A'||v==='C'?sel:ms;
+const hdIn=()=>v==='C'?T.where:saved?`${ck(40,'#03a94d')}${T.saved}`:multi?T.whereN:cleared?T.unsaved:T.where;
+const hd=()=>v==='C'?`<div class="hd">${T.where}</div><button data-x="save" class="dn2" style="font-weight:600;color:${sel.size||had?'#0068ff':'#9a9da4'}">${T.save}</button>`:`<div class="hd ${cleared&&!saved?'no':''}">${hdIn()}</div><button data-x="${multi?'done':'multi'}" class="dn2">${multi?T.ok:T.multi}</button>`;
+function horiz(top,dn){return `<div class="pop wide" data-in style="left:48px;top:${top}px;width:1083px;height:378px"><div class="tip ${dn?'dn':''}" style="left:881px"></div>${hd()}<div style="display:flex;padding-left:24px;position:relative"><div class="hs">${lists().map(l=>item(l,cur().has(l[0]))).join('')}</div><div class="fade" style="left:822px;top:0;width:60px;height:230px;background:linear-gradient(90deg,#fff0,#fff)"></div><button data-x="new" style="right:0;top:0;width:200px;height:226px;border-left:2px solid #ebecef;font-size:36px;font-weight:500;color:#55585f"><span class="pl" style="width:100px;height:100px;margin:0 auto 18px">${plus(54)}</span>${T.newl}</button></div></div>`}
 function vert(){return `<div class="pop" data-in style="left:451px;top:1486px;width:680px;height:744px;overflow:visible"><div class="tip" style="left:478px"></div>${hd()}<div class="vs">${lists().map(l=>item(l,ms.has(l[0]),1)).join('')}</div><div class="fade" style="left:0;right:0;top:574px;height:50px;background:linear-gradient(#fff0,#fff)"></div><button data-x="new" style="left:0;bottom:0;width:100%;height:120px;border-top:2px solid #ebecef;display:flex;align-items:center;gap:24px;padding:0 44px;font-size:44px;font-weight:500;color:#55585f"><span class="pl" style="width:64px;height:64px">${plus(38)}</span>${T.newl}</button></div>`}
 function sheet(){return `<div class="abs" style="inset:0;background:rgba(0,0,0,.5)" data-out></div><div class="sheet" data-in><img src="thumb.jpg" alt="" class="abs" style="left:48px;top:60px;width:144px;border-radius:36px"><div class="abs" style="left:228px;top:68px;font-size:46px;font-weight:600">${T.place}<div style="font-size:42px;font-weight:400;color:#55585f;margin-top:4px">${T.kind}</div></div><button data-x="close" aria-label="${T.close}" style="left:1035px;top:84px;width:96px;height:96px;border-radius:50%;background:#f0f1f4;display:grid;place-items:center"><svg width="52" height="52" viewBox="0 0 24 24" stroke="#33353b" stroke-width="2" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
 <div style="position:absolute;top:249px;left:0;right:0;bottom:calc(min(126px,var(--vh)*.05) + 176px);overflow-y:auto;overscroll-behavior:contain;border-top:3px solid #ebecef"><button data-x="new" class="lr" style="border:0;color:#8a8d94"><span class="pl" style="width:72px;height:72px;margin:0 38px 0 6px">${plus(44)}</span>${T.newl2}</button>${L.map(l=>`<button class="lr" data-l="${l[0]}"><img src="${l[0]}.png" alt="">${nm(l[0])}<em>${cnt(l)}</em><span class="ck ${sel.has(l[0])?'':'off'}">${ck(38,sel.has(l[0])?'#fff':'#c3c5ca')}</span></button>${sel.has(l[0])?MEMO():''}`).join('')}</div>
 <button data-x="save" style="left:48px;right:48px;bottom:min(126px,var(--vh)*.05);height:144px;border-radius:36px;font-size:48px;font-weight:500;background:${sel.size?'#0068ff;color:#fff':'#eff0f3;color:#9a9da4'}">${T.save}</button></div>`}
 function draw(){
-    st.innerHTML=`<img id="s0" src="star0.png" alt="" class="abs" style="left:899px;top:1358px" ${saved?'hidden':''}>`+'<button data-x="star" aria-label="'+T.save+'" style="left:885px;top:1344px;width:132px;height:132px;border-radius:50%"></button>'+(!open?'':v==='A'?sheet():v==='B'?horiz(1486):v==='C'?horiz(956,1):vert());
+    st.innerHTML=`<img id="s0" src="star0.png" alt="" class="abs" style="left:899px;top:1358px" ${saved?'hidden':''}>`+'<button data-x="star" aria-label="'+T.save+'" style="left:885px;top:1344px;width:132px;height:132px;border-radius:50%"></button>'+(!open?'':v==='A'?sheet():v==='D'?vert():horiz(1486));
   
 }
 /* 창은 그대로 두고 바뀐 표시만 갱신 (다시 그리면 창이 깜빡임) */
 const MEMO=()=>`<div class="memo"><div>${T.memo}</div><span>＋ ${T.nick}</span><span>＋ URL</span></div>`;
 function patch(){
   $('#s0').hidden=!!saved;
-  st.querySelectorAll('[data-l]').forEach(b=>{const l=L.find(i=>i[0]===b.dataset.l),on=v==='A'?sel.has(l[0]):ms.has(l[0]),em=b.querySelector('em');
+  st.querySelectorAll('[data-l]').forEach(b=>{const l=L.find(i=>i[0]===b.dataset.l),on=cur().has(l[0]),em=b.querySelector('em');
     if(em)em.textContent=cnt(l);
     if(v==='A'){const c=b.querySelector('.ck');c.classList.toggle('off',!on);c.innerHTML=ck(38,on?'#fff':'#c3c5ca');
       const m=b.nextElementSibling?.matches('.memo')?b.nextElementSibling:null;if(on&&!m)b.insertAdjacentHTML('afterend',MEMO());if(!on&&m)m.remove()}
     else{b.classList.toggle('on',on);b.querySelector('.ck')?.remove();b.insertAdjacentHTML('beforeend',dot(on))}});
-  const h=st.querySelector('.hd');if(h){h.innerHTML=hdIn();h.classList.toggle('no',cleared&&!saved);const d=st.querySelector('.dn2');d.dataset.x=multi?'done':'multi';d.textContent=multi?T.ok:T.multi}
-  const b=st.querySelector('[data-x=save]');if(b){const ok=sel.size||had;b.style.background=ok?'#0068ff':'#eff0f3';b.style.color=ok?'#fff':'#9a9da4'}
+  const h=st.querySelector('.hd');if(h&&v!=='C'){h.innerHTML=hdIn();h.classList.toggle('no',cleared&&!saved);const d=st.querySelector('.dn2');d.dataset.x=multi?'done':'multi';d.textContent=multi?T.ok:T.multi}
+  const b=st.querySelector('[data-x=save]');if(b){const ok=sel.size||had;if(v==='C'){b.style.color=ok?'#0068ff':'#9a9da4';return}b.style.background=ok?'#0068ff':'#eff0f3';b.style.color=ok?'#fff':'#9a9da4'}
 }
 let had=false,leaving=false;
 const slide=()=>{clearTimeout(idle);leaving=true;st.querySelector('.pop')?.classList.add('out');idle=setTimeout(shut,200)};
@@ -155,20 +156,21 @@ st.addEventListener('click',e=>{
   if(open&&!e.target.closest('[data-in]')&&(x!=='star'||v==='A')){if(v==='A'){miss++;return}if(goal&&!hit())miss++;return slide()}
   if(x==='star'){
     if(open)return slide();
-    open=true;had=!!saved;multi=v!=='A'&&ms.size>1;cleared=false;if(v==='A')sel=new Set(ms);else if(!saved)set([goal?'my':rec[0]]);
+    open=true;had=!!saved;multi=v!=='A'&&v!=='C'&&ms.size>1;cleared=false;if(v==='A'||v==='C')sel=new Set(ms);else if(!saved)set([goal?'my':rec[0]]);
     draw();
   }else if(l){
-    const from=v==='A'?sel:ms,off=from.has(l),n=new Set(from);off?n.delete(l):n.add(l);
+    const from=cur(),off=from.has(l),n=new Set(from);off?n.delete(l):n.add(l);
     if(goal&&(off?l===goal:l!==goal))miss++;
     clearTimeout(idle);
     if(v==='A'){sel=n;if(!n.size&&saved)set([]);patch()}
+    else if(v==='C'){sel=n;patch()}               /* 고르기만 하고, 저장 버튼을 눌러야 저장 */
     else if(multi){set(n);patch()}                 /* 여러 개 고르기: 창 유지 */
     else if(off){cleared=true;set([]);patch();idle=setTimeout(()=>{slide();setTimeout(()=>{if(!open)toast(T.unsaved)},230)},500)} /* 취소: 닫고 알림 */
     else{set([l]);patch();idle=setTimeout(slide,500)} /* 하나 고르면 바로 닫힘 */
   }else if(x==='multi'){clearTimeout(idle);multi=true;patch()
   }else if(x==='save'){
     if(!sel.size&&!had){miss++;return}
-    set(sel);shut();if(!goal)toast(saved?T.saved:T.unsaved);
+    set(sel);const m=saved?T.saved:T.unsaved;if(v==='C'){$('#s0').hidden=!!saved;slide();setTimeout(()=>{if(!open)toast(m)},230)}else{shut();if(!goal)toast(m)}
   }else if(x==='done'){if(goal&&!hit())miss++;slide()
   }else if(x==='close'){miss++;shut()}
   else if(x==='new'){miss++;toast(T.nouse)}
@@ -182,8 +184,8 @@ $('#quit').onclick=()=>back();
 /* ---------- 홈: 네 가지를 눌러보기만 한다. 기록은 남기지 않는다 ---------- */
 const TH={ko:{h:'어떤 저장이<br>가장 편할까요?',s:'네 가지를 하나씩 써보고, 제일 편한 방식을 저에게 알려주세요. 별을 눌러 가게를 저장해 보면 돼요.',n:'디자인 제안을 위한 비공식 시안이며 실제 네이버 지도가 아닙니다. 아무것도 기록되지 않아요.',o:'써보기',a:'다시 써보기'},
 en:{h:'Which way of saving feels easiest?',s:'Try all four, then tell me which one you liked best. Just tap the star to save the place.',n:'This is an unofficial design concept, not the real NAVER Map. Nothing is recorded.',o:'Try it',a:'Try again'}};
-function thumb(k){const p={A:[4,22,92,176],B:[4,116,92,28],C:[4,77,92,28],D:[38,116,58,58]}[k];
-  return `<svg viewBox="0 0 100 200" aria-hidden="true"><rect width="100" height="200" rx="10" fill="#dcead9"/><rect y="100" width="100" height="100" fill="#fff"/><rect x="6" y="107" width="44" height="5" rx="2" fill="#9ea2ab"/><circle cx="80" cy="110" r="4" fill="#03a94d"/><rect x="6" y="152" width="88" height="40" rx="5" fill="#e3c9b5"/><rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" rx="6" fill="#0a5cff"/></svg>`}
+function thumb(k){const p={A:[4,22,92,176],B:[4,116,92,28],C:[4,116,92,28],D:[38,116,58,58]}[k];
+  return `<svg viewBox="0 0 100 200" aria-hidden="true"><rect width="100" height="200" rx="10" fill="#dcead9"/><rect y="100" width="100" height="100" fill="#fff"/><rect x="6" y="107" width="44" height="5" rx="2" fill="#9ea2ab"/><circle cx="80" cy="110" r="4" fill="#03a94d"/><rect x="6" y="152" width="88" height="40" rx="5" fill="#e3c9b5"/><rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" rx="6" fill="#0a5cff"/>${k==='C'?[20,40,60,80].map(x=>`<circle cx="${x}" cy="130" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>`).join(''):''}</svg>`}
 const tried=new Set();
 function home(){const H=TH[lang],L2=(l,x)=>`<button class="sub" data-lang="${l}" aria-pressed="${lang===l}" style="${lang===l?'background:#17181c;color:#fff':''}">${x}</button>`;
   show(`<div class="page"><div class="row" style="margin:0 0 24px">${L2('ko','한국어')}${L2('en','English')}</div><h1>${H.h}</h1><p>${H.s}</p>
