@@ -46,19 +46,19 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 .pop{position:absolute;background:#fff;border-radius:44px;box-shadow:0 12px 60px rgba(0,0,0,.24),0 0 0 2px rgba(0,0,0,.05);animation:in .16s ease-out}
 @keyframes in{from{opacity:0;transform:scale(.97)}}
 .pop.out{animation:out .2s ease-in forwards;pointer-events:none}@keyframes out{to{opacity:0;transform:scale(.94)}}.hd.no{color:#74778a}
-#st .pop .dn2{right:0;top:0;height:120px;padding:0 40px;font-size:36px;font-weight:400;color:#0068ff;border-radius:0 44px 0 0}
-#st .wide .dn2{width:200px;padding:0;text-align:center;white-space:nowrap}
+#st .pop .dn2{right:0;top:0;height:120px;padding:0 40px;font-size:42px;font-weight:500;color:#0068ff;border-radius:0 44px 0 0}
+#st .wide .dn2{width:224px;padding:0;text-align:center;white-space:nowrap}
 .tip{position:absolute;width:44px;height:44px;background:#fff;top:-16px;transform:rotate(45deg);border-radius:8px 0 0 0}
 .tip.dn{top:auto;bottom:-16px;transform:rotate(225deg)}
-.hd{height:120px;padding:0 36px;color:#44474e;font-weight:400;font-size:36px;display:flex;align-items:center;gap:12px}
+.hd{height:120px;padding:0 36px;color:#44474e;font-weight:400;font-size:42px;display:flex;align-items:center;gap:12px}
 .ck{display:grid;place-items:center;border-radius:50%;background:#0068ff}
 .off{background:#fff;border:4px solid #c3c5ca}
 .hs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;width:858px;height:236px;overscroll-behavior:contain}.hs::-webkit-scrollbar{display:none}
-#st .hs button{position:relative;flex:0 0 236px;height:226px;border-radius:32px;padding-top:20px;text-align:center;font-size:40px;font-weight:500}
+#st .hs button{position:relative;flex:0 0 236px;height:226px;border-radius:32px;padding-top:14px;text-align:center;font-size:48px;font-weight:500;white-space:nowrap}
 .hs img{width:122px;margin-left:12px;display:block;margin-inline:auto;mix-blend-mode:multiply}
 #st .on{background:#f0f6ff}.hs .on{color:#0068ff}
 .hs .ck{position:absolute;right:16px;top:16px;width:46px;height:46px}
-.vs{height:504px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.vs::-webkit-scrollbar{display:none}
+.vs{height:720px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.vs::-webkit-scrollbar{display:none}
 #st .vs button{position:relative;display:flex;align-items:center;width:100%;height:144px;padding:0 44px 0 32px;font-size:48px;font-weight:500;text-align:left}
 .vs img{width:108px;margin-right:18px;mix-blend-mode:multiply}.vs em,.lr em{font-style:normal;color:#8f9299;font-size:42px;margin-left:16px;font-weight:400}
 .vs .ck{width:56px;height:56px;margin-left:auto}
@@ -119,11 +119,11 @@ addEventListener('resize',()=>run.hidden||fit());
 const cnt=l=>l[2]+(ms.has(l[0])?1:0),hit=()=>!!goal&&ms.has(goal);
 const item=(l,on,num)=>`<button data-l="${l[0]}" class="${on?'on':''}"><img src="${l[0]}.png" alt="">${nm(l[0])}${num?`<em>${cnt(l)}</em>`:''}${dot(on)}</button>`;
 /* 고른 곳은 체크. 가로형 2와 다중 선택에서는 안 고른 곳에 빈 동그라미도 보인다 */
-const dot=on=>on?mark:v==='C'||multi?'<span class="ck off"></span>':'',cur=()=>v==='A'?sel:ms;
+const dot=on=>on?mark:v==='C'||multi?`<span class="ck off">${v==='C'?ck(30,'#b4b7be'):''}</span>`:'',cur=()=>v==='A'?sel:ms;
 const hdIn=()=>saved?`${ck(40,'#03a94d')}${T.saved}`:multi?T.whereN:cleared?T.unsaved:T.where;
 const hd=()=>`<div class="hd ${cleared&&!saved?'no':''}">${hdIn()}</div><button data-x="${multi?'done':'multi'}" class="dn2">${multi?T.ok:T.multi}</button>`;
-function horiz(top,dn){return `<div class="pop wide" data-in style="left:48px;top:${top}px;width:1083px;height:378px"><div class="tip ${dn?'dn':''}" style="left:881px"></div>${hd()}<div style="display:flex;padding-left:24px;position:relative"><div class="hs">${lists().map(l=>item(l,cur().has(l[0]))).join('')}</div><div class="fade" style="left:822px;top:0;width:60px;height:230px;background:linear-gradient(90deg,#fff0,#fff)"></div><button data-x="new" style="right:0;top:0;width:200px;height:226px;border-left:2px solid #ebecef;font-size:36px;font-weight:500;color:#55585f"><span class="pl" style="width:100px;height:100px;margin:0 auto 18px">${plus(54)}</span>${T.newl}</button></div></div>`}
-function vert(){return `<div class="pop" data-in style="left:451px;top:1486px;width:680px;height:744px;overflow:visible"><div class="tip" style="left:478px"></div>${hd()}<div class="vs">${lists().map(l=>item(l,ms.has(l[0]),1)).join('')}</div><div class="fade" style="left:0;right:0;top:574px;height:50px;background:linear-gradient(#fff0,#fff)"></div><button data-x="new" style="left:0;bottom:0;width:100%;height:120px;border-top:2px solid #ebecef;display:flex;align-items:center;gap:24px;padding:0 44px;font-size:44px;font-weight:500;color:#55585f"><span class="pl" style="width:64px;height:64px">${plus(38)}</span>${T.newl}</button></div>`}
+function horiz(top,dn){return `<div class="pop wide" data-in style="left:48px;top:${top}px;width:1083px;height:378px"><div class="tip ${dn?'dn':''}" style="left:881px"></div>${hd()}<div style="display:flex;padding-left:24px;position:relative"><div class="hs">${lists().map(l=>item(l,cur().has(l[0]))).join('')}</div><div class="fade" style="left:822px;top:0;width:60px;height:230px;background:linear-gradient(90deg,#fff0,#fff)"></div><button data-x="new" style="right:0;top:0;width:200px;height:226px;border-left:2px solid #ebecef;font-size:44px;font-weight:500;white-space:nowrap;color:#55585f"><span class="pl" style="width:100px;height:100px;margin:0 auto 24px">${plus(54)}</span>${T.newl}</button></div></div>`}
+function vert(){return `<div class="pop" data-in style="left:451px;top:1486px;width:680px;height:960px;overflow:visible"><div class="tip" style="left:478px"></div>${hd()}<div class="vs">${lists().map(l=>item(l,ms.has(l[0]),1)).join('')}</div><button data-x="new" style="left:0;bottom:0;width:100%;height:120px;border-top:2px solid #ebecef;display:flex;align-items:center;gap:24px;padding:0 44px;font-size:44px;font-weight:500;color:#55585f"><span class="pl" style="width:64px;height:64px">${plus(38)}</span>${T.newl}</button></div>`}
 function sheet(){return `<div class="abs" style="inset:0;background:rgba(0,0,0,.5)" data-out></div><div class="sheet" data-in><img src="thumb.jpg" alt="" class="abs" style="left:48px;top:60px;width:144px;border-radius:36px"><div class="abs" style="left:228px;top:68px;font-size:46px;font-weight:600">${T.place}<div style="font-size:42px;font-weight:400;color:#55585f;margin-top:4px">${T.kind}</div></div><button data-x="close" aria-label="${T.close}" style="left:1035px;top:84px;width:96px;height:96px;border-radius:50%;background:#f0f1f4;display:grid;place-items:center"><svg width="52" height="52" viewBox="0 0 24 24" stroke="#33353b" stroke-width="2" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
 <div style="position:absolute;top:249px;left:0;right:0;bottom:calc(min(126px,var(--vh)*.05) + 176px);overflow-y:auto;overscroll-behavior:contain;border-top:3px solid #ebecef"><button data-x="new" class="lr" style="border:0;color:#8a8d94"><span class="pl" style="width:72px;height:72px;margin:0 38px 0 6px">${plus(44)}</span>${T.newl2}</button>${L.map(l=>`<button class="lr" data-l="${l[0]}"><img src="${l[0]}.png" alt="">${nm(l[0])}<em>${cnt(l)}</em><span class="ck ${sel.has(l[0])?'':'off'}">${ck(38,sel.has(l[0])?'#fff':'#c3c5ca')}</span></button>${sel.has(l[0])?MEMO():''}`).join('')}</div>
 <button data-x="save" style="left:48px;right:48px;bottom:min(126px,var(--vh)*.05);height:144px;border-radius:36px;font-size:48px;font-weight:500;background:${sel.size?'#0068ff;color:#fff':'#eff0f3;color:#9a9da4'}">${T.save}</button></div>`}
@@ -183,7 +183,7 @@ $('#quit').onclick=()=>back();
 /* ---------- 홈: 네 가지를 눌러보기만 한다. 기록은 남기지 않는다 ---------- */
 const TH={ko:{h:'어떤 저장이<br>가장 편할까요?',s:'네 가지를 하나씩 써보고, 제일 편한 방식을 저에게 알려주세요. 별을 눌러 가게를 저장해 보면 돼요.',n:'디자인 제안을 위한 비공식 시안이며 실제 네이버 지도가 아닙니다. 아무것도 기록되지 않아요.',o:'써보기',a:'다시 써보기'},
 en:{h:'Which way of saving feels easiest?',s:'Try all four, then tell me which one you liked best. Just tap the star to save the place.',n:'This is an unofficial design concept, not the real NAVER Map. Nothing is recorded.',o:'Try it',a:'Try again'}};
-function thumb(k){const p={A:[4,22,92,176],B:[4,116,92,28],C:[4,116,92,28],D:[38,116,58,58]}[k];
+function thumb(k){const p={A:[4,22,92,176],B:[4,116,92,28],C:[4,116,92,28],D:[38,116,58,76]}[k];
   return `<svg viewBox="0 0 100 200" aria-hidden="true"><rect width="100" height="200" rx="10" fill="#dcead9"/><rect y="100" width="100" height="100" fill="#fff"/><rect x="6" y="107" width="44" height="5" rx="2" fill="#9ea2ab"/><circle cx="80" cy="110" r="4" fill="#03a94d"/><rect x="6" y="152" width="88" height="40" rx="5" fill="#e3c9b5"/><rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" rx="6" fill="#0a5cff"/>${k==='C'?[20,40,60,80].map(x=>`<circle cx="${x}" cy="130" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>`).join(''):''}</svg>`}
 const tried=new Set();
 function home(){const H=TH[lang],L2=(l,x)=>`<button class="sub" data-lang="${l}" aria-pressed="${lang===l}" style="${lang===l?'background:#17181c;color:#fff':''}">${x}</button>`;
