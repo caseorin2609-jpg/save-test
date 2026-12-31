@@ -164,8 +164,8 @@ st.addEventListener('click',e=>{
     clearTimeout(idle);
     if(v==='A'){sel=n;if(!n.size&&saved)set([]);patch()}
     else if(multi){set(n);patch()}                 /* 여러 개 고르기: 창 유지 */
-    else if(off){set([]);patch();slide();setTimeout(()=>{if(!open)toast(T.unsaved)},230)} /* 취소: 닫고 알림 */
-    else{set([l]);patch();slide()} /* 하나 고르면 바로 닫힘 */
+    else if(off){set([]);patch();idle=setTimeout(()=>{slide();setTimeout(()=>{if(!open)toast(T.unsaved)},230)},500)} /* 취소: 닫고 알림 */
+    else{set([l]);patch();idle=setTimeout(slide,500)} /* 하나 고르면 바로 닫힘 */
   }else if(x==='multi'){clearTimeout(idle);multi=true;patch()
   }else if(x==='save'){
     if(!sel.size&&!had){miss++;return}
