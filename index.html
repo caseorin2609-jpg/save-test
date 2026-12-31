@@ -45,6 +45,7 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 #say button{min-width:44px;height:44px;pointer-events:auto;font-size:0;flex:none}#say button::before{content:attr(data-t);display:block;font-size:13px;font-weight:600;color:#fff}
 .pop{position:absolute;background:#fff;border-radius:44px;box-shadow:0 12px 60px rgba(0,0,0,.24),0 0 0 2px rgba(0,0,0,.05);animation:in .16s ease-out}
 @keyframes in{from{opacity:0;transform:scale(.97)}}
+#st .hop{animation:hop .4s ease-out}@keyframes hop{0%{box-shadow:0 0 0 0 #03a94d80}100%{box-shadow:0 0 0 44px #03a94d00}}
 .pop.out{animation:out .2s ease-in forwards;pointer-events:none}@keyframes out{to{opacity:0;transform:scale(.94)}}.hd.no{color:#74778a}
 #st .pop .dn2{right:0;top:0;height:120px;padding:0 40px;font-size:36px;font-weight:400;color:#0068ff;border-radius:0 44px 0 0}
 #st .wide .dn2{width:200px;padding:0;text-align:center;white-space:nowrap}
@@ -81,19 +82,19 @@ const VN={ko:{A:'현재 방식',B:'가로형 1 (별 아래)',C:'가로형 2 (지
 const VT={ko:{A:'별 → 리스트 → 저장 버튼',B:'가로 바가 가게 정보 위에 열림',C:'가로 바가 지도 위에 열림',D:'세로 목록이 별 아래에 열림'},en:{A:'Star → list → Save button',B:'A row opens over the place details',C:'A row opens over the map',D:'A list opens below the star'}};
 const L=[['my',{ko:'내 장소',en:'My places'},4],['ramen',{ko:'라멘',en:'Ramen'},3],['meat',{ko:'고기',en:'BBQ'},2],['go',{ko:'갈곳',en:'To visit'},7],['kyu',{ko:'카페',en:'Cafe'},1]];
 const TX={ko:{
-multi:'다중 선택',savedN:n=>`${n}개 리스트에 저장됐어요`,saved:'저장됐어요',unsaved:'저장을 취소했어요',newl:'새 리스트',newl2:'새 리스트 만들기',memo:'메모를 남겨주세요.',nick:'별명',save:'저장',close:'닫기',place:'일도씨닭갈비 광화문점',kind:'닭갈비 • 서울 중구',nouse:'이 테스트에서는 쓰지 않아요',quit:'‹ 뒤로',
+where:'어디에 저장할까요?',multi:'다중 선택',savedN:n=>`${n}개 리스트에 저장됐어요`,saved:'저장됐어요',unsaved:'저장을 취소했어요',newl:'새 리스트',newl2:'새 리스트 만들기',memo:'메모를 남겨주세요.',nick:'별명',save:'저장',close:'닫기',place:'일도씨닭갈비 광화문점',kind:'닭갈비 • 서울 중구',nouse:'이 테스트에서는 쓰지 않아요',quit:'‹ 뒤로',
 hi:'안녕하세요!<br>이름을 적어주세요',hiS:'별명도 괜찮아요. 이름과 나이대는 링크를 보낸 사람이 결과를 정리할 때만 봅니다.',age:'나이대',ages:['10대','20대','30대','40대','50대','60대','70대 이상'],name:'이름',go:'1분 테스트 시작',
 h1:'어떤 저장이<br>가장 편할까요?',intro:'지도 앱에서 가게를 저장하는 네 가지 방법을 차례로 써보고, 가장 편한 하나에 투표해 주세요. 디자인 제안을 위한 비공식 시안이며 실제 네이버 지도가 아닙니다.',try:'써보기',retry:'다시 써보기',vote:'투표하기',change:'답 바꾸기',task:'1분 테스트 하기',rec:'이름, 나이대, 고른 답과 의견, 과제에서 걸린 시간과 누른 횟수만 기록합니다.',prof:'언어·이름 바꾸기',
 voteT:'가장 편한 방식에<br>투표해 주세요',voteS:'헷갈리면 그림을 눌러 다시 써볼 수 있어요.',nth:n=>`${n}번째로 써본 방식`,home:'처음으로',pick:'어느 방식이<br>가장 편했나요?',
-step:(i,j)=>`${i}번째 방식 / 4 · 과제 ${j} / 3`,ask:n=>`이 가게를<br>‘${n}’ 리스트에<br>저장해 주세요`,start:'시작',time:'누르면 바로 시간을 잽니다. 다 됐는데 창이 열려 있으면 창 바깥을 눌러 닫아주세요.',stop:'그만하기',bar:n=>`‘${n}’에 저장해 주세요`,
+step:(i,j)=>`${i}번째 방식 / 4 · 과제 ${j} / 3`,ask:n=>`이 가게를<br>‘${n}’ 리스트에<br>저장해 주세요`,start:'시작',time:'누르면 바로 시간을 잽니다.',stop:'그만하기',bar:n=>`‘${n}’에 저장해 주세요`,
 voted:n=>`${n}에 투표했어요.`,cmT:'남기고 싶은<br>의견이 있나요?',cmS:'고른 이유, 불편했던 점, 바라는 점 모두 좋아요. 안 써도 괜찮아요.',mq:'지도 앱에서 한 가게를 두 리스트에 같이 저장해 본 적 있나요?',mo:['자주','가끔','없음'],cmL:'추가 의견',cmP:'자유롭게 적어주세요 (200자까지)',ok:'완료',
 end:'끝났어요.<br>고맙습니다.',endS:'마지막으로 <b>결과 복사</b>를 누르고, 링크를 보내준 사람에게 붙여넣어 보내주세요. 자동으로 전송되지 않아요.',copy:'결과 복사',copied:'복사됐어요',hold:'아래 글을 길게 눌러 전체 복사해 주세요.',other:'다른 사람도 답하기',msg:'저장 테스트 끝! 내 결과야'},
 en:{
-multi:'Multiple',savedN:n=>`Saved to ${n} lists`,saved:'Saved',unsaved:'Removed',newl:'New list',newl2:'Create a new list',memo:'Add a note.',nick:'Nickname',save:'Save',close:'Close',place:'Ildo-ssi Dakgalbi Gwanghwamun',kind:'Dakgalbi • Jung-gu, Seoul',nouse:'Not used in this test',quit:'‹ Back',
+where:'Save to which list?',multi:'Multiple',savedN:n=>`Saved to ${n} lists`,saved:'Saved',unsaved:'Removed',newl:'New list',newl2:'Create a new list',memo:'Add a note.',nick:'Nickname',save:'Save',close:'Close',place:'Ildo-ssi Dakgalbi Gwanghwamun',kind:'Dakgalbi • Jung-gu, Seoul',nouse:'Not used in this test',quit:'‹ Back',
 hi:'Hello!<br>What’s your name?',hiS:'A nickname is fine. Only the person who sent you the link will see your name and age group.',age:'Age group',ages:['Under 20','20s','30s','40s','50s','60s','70+'],name:'Name',go:'Start the 1-minute test',
 h1:'Which way of saving feels easiest?',intro:'Try four ways to save a place on a map, one after another, then vote for the easiest. The place is a dakgalbi (spicy chicken) restaurant in Seoul. This is an unofficial design concept, not the real NAVER Map.',try:'Try it',retry:'Try again',vote:'Vote',change:'Change my vote',task:'Take the 1-minute test',rec:'We only record your name, age group, answers and comment, plus your time and number of taps in the tasks.',prof:'Change language or name',
 voteT:'Vote for the one that felt easiest',voteS:'Not sure? Tap a picture to try it again.',nth:n=>`Design ${n} in your test`,home:'Back to start',pick:'Which one felt easiest?',
-step:(i,j)=>`Design ${i} of 4 · Task ${j} of 3`,ask:n=>`Save this place to your “${n}” list`,start:'Start',time:'The timer starts when you tap. If the window is still open when you’re done, tap outside it to close.',stop:'Stop here',bar:n=>`Save it to “${n}”`,
+step:(i,j)=>`Design ${i} of 4 · Task ${j} of 3`,ask:n=>`Save this place to your “${n}” list`,start:'Start',time:'The timer starts when you tap.',stop:'Stop here',bar:n=>`Save it to “${n}”`,
 voted:n=>`You voted for ${n}.`,cmT:'Anything you’d like to add?',cmS:'Why you chose it, what felt awkward, what you’d like to see. You can also skip this.',mq:'Have you ever saved one place to two lists in a map app?',mo:['Often','Sometimes','Never'],cmL:'Comment',cmP:'Write anything (up to 200 characters)',ok:'Done',
 end:'All done.<br>Thank you!',endS:'One last step: tap <b>Copy my result</b> and paste it in a message to the person who sent you the link. It isn’t sent automatically.',copy:'Copy my result',copied:'Copied',hold:'Press and hold the text below to copy all of it.',other:'Let someone else answer',msg:'Done with the save test! Here’s my result'}};
 let lang='ko',V=VN.ko,VD=VT.ko,T=TX.ko;
@@ -110,7 +111,7 @@ const plus=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" stroke="curre
 const mark=`<span class="ck">${ck(36)}</span>`;
 
 /* ---------- 저장 화면 엔진 ---------- */
-let ms=new Set(),multi=false,tapS=0,v,saved,open,sel,goal,t0,taps,miss,tDone,idle,tt,onEnd,ended;
+let cleared=false,ms=new Set(),multi=false,tapS=0,v,saved,open,sel,goal,t0,taps,miss,tDone,idle,tt,onEnd,ended;
 const fit=()=>{const w=innerWidth,h=innerHeight,H=h;
   /* 실제 앱 비율을 지키며 줄인다. 낮은 화면이면 지도 윗부분만 덜 보여주고, 저장 창은 보이는 영역 안에 맞춘다 */
   const s=w<600?Math.min(w/1179,H/1980):Math.min(w/1179,H/2556),vh=Math.min(2556,H/s),vt=Math.max(0,Math.min(2556-vh,920));
@@ -119,9 +120,9 @@ const fit=()=>{const w=innerWidth,h=innerHeight,H=h;
 addEventListener('resize',()=>run.hidden||fit());
 const cnt=l=>l[2]+(ms.has(l[0])?1:0),hit=()=>!!goal&&ms.has(goal);
 const item=(l,on,num)=>`<button data-l="${l[0]}" class="${on?'on':''}"><img src="${l[0]}.png" alt="">${nm(l[0])}${num?`<em>${cnt(l)}</em>`:''}${dot(on)}</button>`;
-const dot=on=>on?mark:multi?`<span class="ck off">${ck(34,'#c3c5ca')}</span>`:'';
-const hdIn=()=>saved?`${ck(40,'#03a94d')}${ms.size>1?T.savedN(ms.size):T.saved}`:T.unsaved;
-const hd=()=>`<div class="hd ${saved?'':'no'}">${hdIn()}</div><button data-x="${multi?'done':'multi'}" class="dn2">${multi?T.ok:T.multi}</button>`;
+const dot=on=>on?mark:`<span class="ck off">${ck(34,'#c3c5ca')}</span>`;
+const hdIn=()=>saved?`${ck(40,'#03a94d')}${ms.size>1?T.savedN(ms.size):T.saved}`:cleared?T.unsaved:T.where;
+const hd=()=>`<div class="hd ${cleared&&!saved?'no':''}">${hdIn()}</div><button data-x="${multi?'done':'multi'}" class="dn2">${multi?T.ok:T.multi}</button>`;
 function horiz(top,dn){return `<div class="pop wide" data-in style="left:48px;top:${top}px;width:1083px;height:378px"><div class="tip ${dn?'dn':''}" style="left:881px"></div>${hd()}<div style="display:flex;padding-left:24px;position:relative"><div class="hs">${lists().map(l=>item(l,ms.has(l[0]))).join('')}</div><div class="fade" style="left:822px;top:0;width:60px;height:230px;background:linear-gradient(90deg,#fff0,#fff)"></div><button data-x="new" style="right:0;top:0;width:200px;height:226px;border-left:2px solid #ebecef;font-size:36px;font-weight:500;color:#55585f"><span class="pl" style="width:100px;height:100px;margin:0 auto 18px">${plus(54)}</span>${T.newl}</button></div></div>`}
 function vert(){return `<div class="pop" data-in style="left:451px;top:1486px;width:680px;height:744px;overflow:visible"><div class="tip" style="left:478px"></div>${hd()}<div class="vs">${lists().map(l=>item(l,ms.has(l[0]),1)).join('')}</div><div class="fade" style="left:0;right:0;top:574px;height:50px;background:linear-gradient(#fff0,#fff)"></div><button data-x="new" style="left:0;bottom:0;width:100%;height:120px;border-top:2px solid #ebecef;display:flex;align-items:center;gap:24px;padding:0 44px;font-size:44px;font-weight:500;color:#55585f"><span class="pl" style="width:64px;height:64px">${plus(38)}</span>${T.newl}</button></div>`}
 function sheet(){return `<div class="abs" style="inset:0;background:rgba(0,0,0,.5)" data-out></div><div class="sheet" data-in><img src="thumb.jpg" alt="" class="abs" style="left:48px;top:60px;width:144px;border-radius:36px"><div class="abs" style="left:228px;top:68px;font-size:46px;font-weight:600">${T.place}<div style="font-size:42px;font-weight:400;color:#55585f;margin-top:4px">${T.kind}</div></div><button data-x="close" aria-label="${T.close}" style="left:1035px;top:84px;width:96px;height:96px;border-radius:50%;background:#f0f1f4;display:grid;place-items:center"><svg width="52" height="52" viewBox="0 0 24 24" stroke="#33353b" stroke-width="2" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
@@ -140,9 +141,11 @@ function patch(){
     if(v==='A'){const c=b.querySelector('.ck');c.classList.toggle('off',!on);c.innerHTML=ck(38,on?'#fff':'#c3c5ca');
       const m=b.nextElementSibling?.matches('.memo')?b.nextElementSibling:null;if(on&&!m)b.insertAdjacentHTML('afterend',MEMO());if(!on&&m)m.remove()}
     else{b.classList.toggle('on',on);b.querySelector('.ck')?.remove();b.insertAdjacentHTML('beforeend',dot(on))}});
-  const h=st.querySelector('.hd');if(h){h.innerHTML=hdIn();h.classList.toggle('no',!saved);const d=st.querySelector('.dn2');d.dataset.x=multi?'done':'multi';d.textContent=multi?T.ok:T.multi}
+  const h=st.querySelector('.hd');if(h){h.innerHTML=hdIn();h.classList.toggle('no',cleared&&!saved);const d=st.querySelector('.dn2');d.dataset.x=multi?'done':'multi';d.textContent=multi?T.ok:T.multi}
   const b=st.querySelector('[data-x=save]');if(b){const ok=sel.size||had;b.style.background=ok?'#0068ff':'#eff0f3';b.style.color=ok?'#fff':'#9a9da4'}
 }
+/* 저장된 순간의 '톡': 진동이 되는 폰은 진동, 모두에게는 별이 한 번 튄다 */
+const buzz=()=>{try{navigator.vibrate?.(12)}catch{}const b=st.querySelector('[data-x=star]');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')};
 let had=false,leaving=false;
 const slide=()=>{clearTimeout(idle);leaving=true;st.querySelector('.pop')?.classList.add('out');idle=setTimeout(shut,200)};
 function toast(m){st.querySelector('.toast')?.remove();st.insertAdjacentHTML('beforeend',`<div class="toast">${m}</div>`);clearTimeout(tt);tt=setTimeout(()=>st.querySelector('.toast')?.remove(),1500)}
@@ -156,20 +159,20 @@ st.addEventListener('click',e=>{
   if(open&&!e.target.closest('[data-in]')&&(x!=='star'||v==='A')){if(v==='A'){miss++;return}if(goal&&!hit())miss++;return slide()}
   if(x==='star'){
     if(open)return slide();
-    open=true;had=!!saved;multi=v!=='A'&&ms.size>1;if(v==='A')sel=new Set(ms);else if(!saved)set([goal?'my':rec[0]]);
+    open=true;had=!!saved;multi=v!=='A'&&ms.size>1;cleared=false;if(v==='A')sel=new Set(ms);
     draw();
   }else if(l){
     const from=v==='A'?sel:ms,off=from.has(l),n=new Set(from);off?n.delete(l):n.add(l);
     if(goal&&(off?l===goal:l!==goal))miss++;
     clearTimeout(idle);
     if(v==='A'){sel=n;if(!n.size&&saved)set([]);patch()}
-    else if(multi){set(n);patch()}                 /* 여러 개 고르기: 창 유지 */
-    else if(off){set([]);patch();idle=setTimeout(()=>{slide();setTimeout(()=>{if(!open)toast(T.unsaved)},230)},500)} /* 취소: 닫고 알림 */
-    else{set([l]);patch();idle=setTimeout(slide,500)} /* 하나 고르면 바로 닫힘 */
+    else if(multi){set(n);patch();if(!off)buzz()}                 /* 여러 개 고르기: 창 유지 */
+    else if(off){cleared=true;set([]);patch();idle=setTimeout(()=>{slide();setTimeout(()=>{if(!open)toast(T.unsaved)},230)},500)} /* 취소: 닫고 알림 */
+    else{set([l]);patch();buzz();idle=setTimeout(slide,500)} /* 하나 고르면 바로 닫힘 */
   }else if(x==='multi'){clearTimeout(idle);multi=true;patch()
   }else if(x==='save'){
     if(!sel.size&&!had){miss++;return}
-    set(sel);shut();if(!goal)toast(saved?T.saved:T.unsaved);
+    set(sel);shut();if(saved)buzz();if(!goal)toast(saved?T.saved:T.unsaved);
   }else if(x==='done'){if(goal&&!hit())miss++;slide()
   }else if(x==='close'){miss++;shut()}
   else if(x==='new'){miss++;toast(T.nouse)}
