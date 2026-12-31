@@ -180,14 +180,15 @@ function show(h){clearTimeout(idle);run.hidden=true;ui.hidden=false;ui.innerHTML
 $('#quit').onclick=()=>back();
 
 /* ---------- 홈: 네 가지를 눌러보기만 한다. 기록은 남기지 않는다 ---------- */
-const TH={ko:{h:'어떤 저장이<br>가장 편한가요?',s:'네 가지를 직접 눌러보고, 제일 편한 <b>번호</b>를 저에게 알려주세요. 별을 눌러 가게를 저장해 보면 돼요.',n:'디자인 제안을 위한 비공식 시안이며 실제 네이버 지도가 아닙니다. 아무것도 기록되지 않아요.',o:'눌러보기',no:n=>`${n}번`},
-en:{h:'Which way of saving feels easiest?',s:'Try all four, then tell me the <b>number</b> you liked best. Just tap the star to save the place.',n:'This is an unofficial design concept, not the real NAVER Map. Nothing is recorded.',o:'Try it',no:n=>`No. ${n}`}};
+const TH={ko:{h:'어떤 저장이<br>가장 편할까요?',s:'네 가지를 하나씩 써보고, 제일 편한 방식을 저에게 알려주세요. 별을 눌러 가게를 저장해 보면 돼요.',n:'디자인 제안을 위한 비공식 시안이며 실제 네이버 지도가 아닙니다. 아무것도 기록되지 않아요.',o:'써보기',a:'다시 써보기'},
+en:{h:'Which way of saving feels easiest?',s:'Try all four, then tell me which one you liked best. Just tap the star to save the place.',n:'This is an unofficial design concept, not the real NAVER Map. Nothing is recorded.',o:'Try it',a:'Try again'}};
+const tried=new Set();
 function home(){const H=TH[lang],L2=(l,x)=>`<button class="sub" data-lang="${l}" aria-pressed="${lang===l}" style="${lang===l?'background:#17181c;color:#fff':''}">${x}</button>`;
   show(`<div class="page"><div class="row" style="margin:0 0 24px">${L2('ko','한국어')}${L2('en','English')}</div><h1>${H.h}</h1><p>${H.s}</p>
-<div style="margin-top:14px">${[...'ABDC'].map((k,i)=>`<button class="try" data-k="${k}"><strong style="flex:none;width:44px;height:44px;border-radius:12px;background:#0a5cff;color:#fff;display:grid;place-items:center;font-size:20px">${i+1}</strong><div><b>${V[k]}</b><span>${VD[k]}</span></div><i>${H.o}</i></button>`).join('')}</div>
+<div style="margin-top:14px">${[...'ABDC'].map(k=>`<button class="try" data-k="${k}"><div><b>${V[k]}</b><span>${VD[k]}</span></div><i>${tried.has(k)?H.a:H.o}</i></button>`).join('')}</div>
 <p class="dim" style="font-size:15px;margin-top:18px">${H.n}</p></div>`);
   ui.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);home()});
-  ui.querySelectorAll('.try').forEach((b,i)=>b.onclick=()=>start(b.dataset.k,null,`${H.no(i+1)} ${V[b.dataset.k]}`,()=>{}))}
+  ui.querySelectorAll('.try').forEach(b=>b.onclick=()=>{tried.add(b.dataset.k);start(b.dataset.k,null,V[b.dataset.k],()=>{})})}
 setLang(/^ko/i.test(navigator.language||'')?'ko':'en');home();
 }
 </script></body></html>
