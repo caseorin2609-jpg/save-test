@@ -130,9 +130,9 @@ const typing=()=>document.activeElement?.closest?.('.note label');
 addEventListener('resize',()=>run.hidden||typing()||fit());st.addEventListener('focusout',()=>setTimeout(()=>{if(!run.hidden&&!typing()){scrollTo(0,0);fit()}},120));
 const cnt=l=>l[2]+(ms.has(l[0])?1:0),hit=()=>!!goal&&ms.has(goal);
 const item=(l,on,num)=>`<button data-l="${l[0]}" class="${on?'on':''}"><img src="${l[0]}.png" alt="">${nm(l[0])}${num?`<em>${cnt(l)}</em>`:''}${dot(on,l[0])}</button>`;
-/* 고른 곳은 체크. 가로형 2와 다중 선택에서는 안 고른 곳에 빈 동그라미도 보인다 */
+/* 고른 곳은 파란 체크. 가로형 2와 세로형은 안 고른 곳에 회색 체크, 가로형 1은 다중 선택에서만 빈 동그라미 */
 const PEN=l=>`<span class="pen ${notes[l]?'has':''}" data-x="pen" role="button" tabindex="0" aria-label="${T.pen}"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.2L16.2 4.6a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.2 19zM14.2 6.6l3.2 3.2"/></svg></span>`;
-const dot=(on,l)=>on?(v==='D'?PEN(l):'')+mark:v==='C'||multi?`<span class="ck off">${v==='C'?ck(30,'#b4b7be'):''}</span>`:'',cur=()=>v==='A'?sel:ms;
+const dot=(on,l)=>(v==='D'?PEN(l):'')+(on?mark:v==='C'||v==='D'||multi?`<span class="ck off">${v==='B'?'':ck(v==='D'?36:30,'#b4b7be')}</span>`:''),cur=()=>v==='A'?sel:ms;
 const hdIn=()=>saved?`${ck(40,'#03a94d')}${T.saved}`:multi?T.whereN:cleared?T.unsaved:T.where;
 const hd=()=>`<div class="hd ${cleared&&!saved?'no':''}">${hdIn()}</div><button data-x="${multi?'done':'multi'}" class="dn2">${multi?T.ok:T.multi}</button>`;
 function horiz(top,dn){return `<div class="pop wide" data-in style="left:48px;top:${top}px;width:1083px;height:378px"><div class="tip ${dn?'dn':''}" style="left:881px"></div>${hd()}<div style="display:flex;padding-left:24px;position:relative"><div class="hs">${lists().map(l=>item(l,cur().has(l[0]))).join('')}</div><div class="fade" style="left:822px;top:0;width:60px;height:230px;background:linear-gradient(90deg,#fff0,#fff)"></div><button data-x="new" style="right:0;top:0;width:200px;height:226px;border-left:2px solid #ebecef;font-size:44px;font-weight:500;white-space:nowrap;color:#55585f"><span class="pl" style="width:100px;height:100px;margin:0 auto 24px">${plus(54)}</span>${T.newl}</button></div></div>`}
@@ -157,6 +157,7 @@ function patch(){
   const b=st.querySelector('[data-x=save]');if(b){const ok=sel.size||had;b.style.background=ok?'#0068ff':'#eff0f3';b.style.color=ok?'#fff':'#9a9da4'}
 }
 let had=false,leaving=false;
+const pick=l=>{const o=notes[[...ms][0]];notes=o?{[l]:o}:{};set([l])}; /* 하나만 고르기. 리스트를 옮기면 메모도 따라간다 */
 /* 세로형: 펜을 누르면 지도 위에 메모·URL 창 */
 const NOTE=[['m',50],['u',200]],vals=()=>NOTE.map(([k])=>st.querySelector(`[data-n=${k}]`).value.trim());
 function note(l){clearTimeout(idle);noteOf=l;const o=notes[l]||['',''];
@@ -180,7 +181,8 @@ st.addEventListener('click',e=>{
   taps++;
   const b=e.target.closest('[data-x],[data-l]'),x=b?.dataset.x,l=b?.dataset.l;
   if(open&&!e.target.closest('[data-in]')&&(x!=='star'||v==='A')){if(v==='A'){miss++;return}if(goal&&!hit())miss++;return slide()}
-  if(x==='pen')return note(b.closest('[data-l]').dataset.l);
+  if(x==='pen'){const i=b.closest('[data-l]').dataset.l; /* 펜은 그 리스트에 저장하고 바로 메모까지 연다 */
+    if(!ms.has(i)){if(multi)set([...ms,i]);else pick(i);patch()}return note(i)}
   if(x==='star'){
     if(open)return slide();
     open=true;had=!!saved;multi=v!=='A'&&ms.size>1;cleared=false;if(v==='A')sel=new Set(ms);else if(!saved&&v!=='C')set([goal?'my':rec[0]]);
@@ -192,7 +194,7 @@ st.addEventListener('click',e=>{
     if(v==='A'){sel=n;if(!n.size&&saved)set([]);patch()}
     else if(multi){if(off)delete notes[l];set(n);patch()}                 /* 여러 개 고르기: 창 유지 */
     else if(off){cleared=true;notes={};set([]);patch();idle=setTimeout(()=>{slide();setTimeout(()=>{if(!open)toast(T.unsaved)},230)},500)} /* 취소: 닫고 알림 */
-    else{const o=notes[[...ms][0]];notes=o?{[l]:o}:{};set([l]);patch();idle=setTimeout(slide,500)} /* 하나 고르면 바로 닫힘 */
+    else{pick(l);patch();idle=setTimeout(slide,500)} /* 하나 고르면 바로 닫힘 */
   }else if(x==='multi'){clearTimeout(idle);multi=true;patch()
   }else if(x==='save'){
     if(!sel.size&&!had){miss++;return}
