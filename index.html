@@ -62,6 +62,16 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 #st .vs button{position:relative;display:flex;align-items:center;width:100%;height:144px;padding:0 44px 0 32px;font-size:48px;font-weight:500;text-align:left}
 .vs img{width:108px;margin-right:18px;mix-blend-mode:multiply}.vs em,.lr em{font-style:normal;color:#8f9299;font-size:42px;margin-left:16px;font-weight:400}
 .vs .ck{width:56px;height:56px;margin-left:auto}
+.pen{display:grid;place-items:center;width:112px;height:144px;margin-left:auto;color:#7b7f88}.pen.has{color:#0068ff}.vs .pen+.ck{margin-left:4px}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:3;animation:fd .16s ease-out}@keyframes fd{from{opacity:0}}
+.note{position:absolute;z-index:4;left:48px;width:1083px;top:calc(var(--vt) + 160px);background:#fff;border-radius:44px;padding:0 36px 36px;box-shadow:0 12px 60px rgba(0,0,0,.3);animation:in .16s ease-out}
+.note .t{height:138px;display:flex;align-items:center;font-size:48px;font-weight:600}.note .t img{width:100px;margin:0 14px 0 -6px}
+.note label{display:block;position:relative;background:#f1f4f8;border-radius:40px;margin-bottom:24px}
+.note textarea,.note input{display:block;width:100%;margin:0;border:0;background:none;resize:none;font-family:inherit;font-size:46px;font-weight:500;line-height:1.4;color:#17181c;letter-spacing:inherit;padding:40px 48px;border-radius:40px;user-select:text;-webkit-user-select:text;-webkit-appearance:none;outline-offset:-3px}
+.note textarea{height:264px;padding-bottom:90px}.note input{height:144px;padding:0 230px 0 48px}.note ::placeholder{color:#74777f;opacity:1;font-weight:400}
+.note :focus{outline:4px solid #0068ff}
+.note small{position:absolute;right:48px;bottom:30px;font-size:40px;color:#74777f;pointer-events:none}.note input+small{bottom:44px}.note small b{font-weight:500;color:#33353b}
+#st .note .dn3{position:static;display:block;width:100%;height:132px;border-radius:36px;background:#0068ff;color:#fff;font-size:48px;font-weight:600}
 .fade{position:absolute;pointer-events:none}
 .pl{border:3px solid #c5c8ce;border-radius:50%;display:grid;place-items:center;color:#55585f}
 .sheet{position:absolute;left:0;right:0;top:max(201px,var(--vt) + 130px);height:calc(var(--vt) + var(--vh) - max(201px,var(--vt) + 130px));background:#fff;border-radius:64px 64px 0 0;animation:up .24s ease-out}
@@ -78,10 +88,10 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 {
 const $=s=>document.querySelector(s),ui=$('#ui'),st=$('#st'),run=$('#run');
 const VN={ko:{A:'기존 방식',B:'가로형 1',C:'가로형 2',D:'세로형'},en:{A:'Current design',B:'Row 1',C:'Row 2',D:'Column'}};
-const VT={ko:{A:'별 → 리스트 → 저장 버튼',B:'별을 누르면 바로 저장, 가로 목록',C:'리스트를 고르면 저장, 가로 목록',D:'별을 누르면 바로 저장, 세로 목록'},en:{A:'Star → list → Save button',B:'Star saves right away, lists in a row',C:'Pick a list and it saves, lists in a row',D:'Star saves right away, lists in a column'}};
+const VT={ko:{A:'별 → 리스트 → 저장 버튼',B:'별을 누르면 바로 저장, 가로 목록',C:'리스트를 고르면 저장, 가로 목록',D:'별을 누르면 바로 저장, 펜으로 메모'},en:{A:'Star → list → Save button',B:'Star saves right away, lists in a row',C:'Pick a list and it saves, lists in a row',D:'Star saves right away, pen adds a note'}};
 const L=[['my',{ko:'내 장소',en:'My places'},4],['ramen',{ko:'라멘',en:'Ramen'},3],['meat',{ko:'고기',en:'BBQ'},2],['go',{ko:'갈곳',en:'To visit'},7],['kyu',{ko:'카페',en:'Cafe'},1]];
 const TX={ko:{
-where:'어디에 저장할까요?',whereN:'여러 개 골라주세요',multi:'다중 선택',saved:'저장됐어요',unsaved:'저장을 취소했어요',newl:'새 리스트',newl2:'새 리스트 만들기',memo:'메모를 남겨주세요.',nick:'별명',save:'저장',close:'닫기',place:'일도씨닭갈비 광화문점',kind:'닭갈비 • 서울 중구',nouse:'이 테스트에서는 쓰지 않아요',quit:'‹ 뒤로',skip:'다음 버전 ›',
+where:'어디에 저장할까요?',whereN:'여러 개 골라주세요',multi:'다중 선택',saved:'저장됐어요',unsaved:'저장을 취소했어요',newl:'새 리스트',newl2:'새 리스트 만들기',memo:'메모를 남겨주세요.',url:'관련 URL을 추가해주세요.',pen:'메모 쓰기',noted:'메모를 저장했어요',unnoted:'메모를 지웠어요',nick:'별명',save:'저장',close:'닫기',place:'일도씨닭갈비 광화문점',kind:'닭갈비 • 서울 중구',nouse:'이 테스트에서는 쓰지 않아요',quit:'‹ 뒤로',skip:'다음 버전 ›',
 hi:'안녕하세요!<br>이름을 적어주세요',hiS:'별명도 괜찮아요. 이름과 나이대는 링크를 보낸 사람이 결과를 정리할 때만 봅니다.',age:'나이대',ages:['10대','20대','30대','40대','50대','60대','70대 이상'],name:'이름',go:'1분 테스트 시작',
 h1:'어떤 저장이<br>가장 편할까요?',intro:'지도 앱에서 가게를 저장하는 네 가지 방법을 차례로 써보고, 가장 편한 하나에 투표해 주세요. 디자인 제안을 위한 비공식 시안이며 실제 네이버 지도가 아닙니다.',try:'써보기',retry:'다시 써보기',vote:'투표하기',change:'답 바꾸기',task:'1분 테스트 하기',rec:'이름, 나이대, 고른 답과 의견, 과제에서 걸린 시간과 누른 횟수만 기록합니다.',prof:'언어·이름 바꾸기',
 voteT:'가장 편한 방식에<br>투표해 주세요',voteS:'헷갈리면 그림을 눌러 다시 써볼 수 있어요.',home:'처음으로',pick:'어느 방식이<br>가장 편했나요?',
@@ -89,7 +99,7 @@ ask:n=>`이 가게를<br>‘${n}’ 리스트에<br>저장해 주세요`,start:'
 voted:n=>`${n}에 투표했어요.`,cmT:'남기고 싶은<br>의견이 있나요?',cmS:'고른 이유, 불편했던 점, 바라는 점 모두 좋아요. 안 써도 괜찮아요.',mq:'지도 앱에서 한 가게를 두 리스트에 같이 저장해 본 적 있나요?',mo:['자주','가끔','없음'],cmL:'추가 의견',cmP:'자유롭게 적어주세요 (200자까지)',ok:'완료',
 end:'끝났어요.<br>고맙습니다.',endS:'마지막으로 <b>결과 복사</b>를 누르고, 링크를 보내준 사람에게 붙여넣어 보내주세요. 자동으로 전송되지 않아요.',copy:'결과 복사',copied:'복사됐어요',hold:'아래 글을 길게 눌러 전체 복사해 주세요.',other:'다른 사람도 답하기',msg:'저장 테스트 끝! 내 결과야'},
 en:{
-where:'Save to which list?',whereN:'Pick one or more',multi:'Multiple',saved:'Saved',unsaved:'Removed',newl:'New list',newl2:'Create a new list',memo:'Add a note.',nick:'Nickname',save:'Save',close:'Close',place:'Ildo-ssi Dakgalbi Gwanghwamun',kind:'Dakgalbi • Jung-gu, Seoul',nouse:'Not used in this test',quit:'‹ Back',skip:'Next design ›',
+where:'Save to which list?',whereN:'Pick one or more',multi:'Multiple',saved:'Saved',unsaved:'Removed',newl:'New list',newl2:'Create a new list',memo:'Add a note.',url:'Add a related link.',pen:'Write a note',noted:'Note saved',unnoted:'Note removed',nick:'Nickname',save:'Save',close:'Close',place:'Ildo-ssi Dakgalbi Gwanghwamun',kind:'Dakgalbi • Jung-gu, Seoul',nouse:'Not used in this test',quit:'‹ Back',skip:'Next design ›',
 hi:'Hello!<br>What’s your name?',hiS:'A nickname is fine. Only the person who sent you the link will see your name and age group.',age:'Age group',ages:['Under 20','20s','30s','40s','50s','60s','70+'],name:'Name',go:'Start the 1-minute test',
 h1:'Which way of saving feels easiest?',intro:'Try four ways to save a place on a map, one after another, then vote for the easiest. The place is a dakgalbi (spicy chicken) restaurant in Seoul. This is an unofficial design concept, not the real NAVER Map.',try:'Try it',retry:'Try again',vote:'Vote',change:'Change my vote',task:'Take the 1-minute test',rec:'We only record your name, age group, answers and comment, plus your time and number of taps in the tasks.',prof:'Change language or name',
 voteT:'Vote for the one that felt easiest',voteS:'Not sure? Tap a picture to try it again.',home:'Back to start',pick:'Which one felt easiest?',
@@ -109,17 +119,20 @@ const plus=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" stroke="curre
 const mark=`<span class="ck">${ck(36)}</span>`;
 
 /* ---------- 저장 화면 엔진 ---------- */
-let cleared=false,ms=new Set(),multi=false,tapS=0,v,saved,open,sel,goal,t0,taps,miss,tDone,idle,tt,onEnd,ended;
+let notes={},noteOf=null,cleared=false,ms=new Set(),multi=false,tapS=0,v,saved,open,sel,goal,t0,taps,miss,tDone,idle,tt,onEnd,ended;
 const fit=()=>{const w=innerWidth,h=innerHeight,H=h;
   /* 실제 앱 비율을 지키며 줄인다. 낮은 화면이면 지도 윗부분만 덜 보여주고, 저장 창은 보이는 영역 안에 맞춘다 */
   const s=w<600?Math.min(w/1179,H/1980):Math.min(w/1179,H/2556),vh=Math.min(2556,H/s),vt=Math.max(0,Math.min(2556-vh,920));
   st.style.setProperty('--vt',vt+'px');st.style.setProperty('--vh',vh+'px');
   st.style.transform=`translate(${(w-1179*s)/2}px,${-vt*s}px) scale(${s})`};
-addEventListener('resize',()=>run.hidden||fit());
+/* 글을 쓰는 동안 키보드가 올라와도 화면 크기를 바꾸지 않는다 */
+const typing=()=>document.activeElement?.closest?.('.note label');
+addEventListener('resize',()=>run.hidden||typing()||fit());st.addEventListener('focusout',()=>setTimeout(()=>{if(!run.hidden&&!typing()){scrollTo(0,0);fit()}},120));
 const cnt=l=>l[2]+(ms.has(l[0])?1:0),hit=()=>!!goal&&ms.has(goal);
-const item=(l,on,num)=>`<button data-l="${l[0]}" class="${on?'on':''}"><img src="${l[0]}.png" alt="">${nm(l[0])}${num?`<em>${cnt(l)}</em>`:''}${dot(on)}</button>`;
+const item=(l,on,num)=>`<button data-l="${l[0]}" class="${on?'on':''}"><img src="${l[0]}.png" alt="">${nm(l[0])}${num?`<em>${cnt(l)}</em>`:''}${dot(on,l[0])}</button>`;
 /* 고른 곳은 체크. 가로형 2와 다중 선택에서는 안 고른 곳에 빈 동그라미도 보인다 */
-const dot=on=>on?mark:v==='C'||multi?`<span class="ck off">${v==='C'?ck(30,'#b4b7be'):''}</span>`:'',cur=()=>v==='A'?sel:ms;
+const PEN=l=>`<span class="pen ${notes[l]?'has':''}" data-x="pen" role="button" tabindex="0" aria-label="${T.pen}"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.2L16.2 4.6a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.2 19zM14.2 6.6l3.2 3.2"/></svg></span>`;
+const dot=(on,l)=>on?(v==='D'?PEN(l):'')+mark:v==='C'||multi?`<span class="ck off">${v==='C'?ck(30,'#b4b7be'):''}</span>`:'',cur=()=>v==='A'?sel:ms;
 const hdIn=()=>saved?`${ck(40,'#03a94d')}${T.saved}`:multi?T.whereN:cleared?T.unsaved:T.where;
 const hd=()=>`<div class="hd ${cleared&&!saved?'no':''}">${hdIn()}</div><button data-x="${multi?'done':'multi'}" class="dn2">${multi?T.ok:T.multi}</button>`;
 function horiz(top,dn){return `<div class="pop wide" data-in style="left:48px;top:${top}px;width:1083px;height:378px"><div class="tip ${dn?'dn':''}" style="left:881px"></div>${hd()}<div style="display:flex;padding-left:24px;position:relative"><div class="hs">${lists().map(l=>item(l,cur().has(l[0]))).join('')}</div><div class="fade" style="left:822px;top:0;width:60px;height:230px;background:linear-gradient(90deg,#fff0,#fff)"></div><button data-x="new" style="right:0;top:0;width:200px;height:226px;border-left:2px solid #ebecef;font-size:44px;font-weight:500;white-space:nowrap;color:#55585f"><span class="pl" style="width:100px;height:100px;margin:0 auto 24px">${plus(54)}</span>${T.newl}</button></div></div>`}
@@ -139,11 +152,21 @@ function patch(){
     if(em)em.textContent=cnt(l);
     if(v==='A'){const c=b.querySelector('.ck');c.classList.toggle('off',!on);c.innerHTML=ck(38,on?'#fff':'#c3c5ca');
       const m=b.nextElementSibling?.matches('.memo')?b.nextElementSibling:null;if(on&&!m)b.insertAdjacentHTML('afterend',MEMO());if(!on&&m)m.remove()}
-    else{b.classList.toggle('on',on);b.querySelector('.ck')?.remove();b.insertAdjacentHTML('beforeend',dot(on))}});
+    else{b.classList.toggle('on',on);b.querySelectorAll('.ck,.pen').forEach(c=>c.remove());b.insertAdjacentHTML('beforeend',dot(on,l[0]))}});
   const h=st.querySelector('.hd');if(h){h.innerHTML=hdIn();h.classList.toggle('no',cleared&&!saved);const d=st.querySelector('.dn2');d.dataset.x=multi?'done':'multi';d.textContent=multi?T.ok:T.multi}
   const b=st.querySelector('[data-x=save]');if(b){const ok=sel.size||had;b.style.background=ok?'#0068ff':'#eff0f3';b.style.color=ok?'#fff':'#9a9da4'}
 }
 let had=false,leaving=false;
+/* 세로형: 펜을 누르면 지도 위에 메모·URL 창 */
+const NOTE=[['m',50],['u',200]],vals=()=>NOTE.map(([k])=>st.querySelector(`[data-n=${k}]`).value.trim());
+function note(l){clearTimeout(idle);noteOf=l;const o=notes[l]||['',''];
+  st.insertAdjacentHTML('beforeend',`<div class="shade"></div><div class="note" role="dialog" aria-label="${T.pen}"><div class="t"><img src="${l}.png" alt="">${nm(l)}</div><label><textarea data-n="m" maxlength="50" placeholder="${T.memo}" aria-label="${T.memo}"></textarea><small></small></label><label><input data-n="u" type="url" inputmode="url" autocapitalize="off" autocomplete="off" maxlength="200" placeholder="${T.url}" aria-label="${T.url}"><small></small></label><button class="dn3" data-x="noted">${T.ok}</button></div>`);
+  NOTE.forEach(([k,m],i)=>{const e=st.querySelector(`[data-n=${k}]`),c=()=>e.nextElementSibling.innerHTML=`<b>${e.value.length}</b>/${m}`;e.value=o[i];e.oninput=c;c()});
+  st.querySelector('[data-n=m]').focus({preventScroll:true})}
+function unnote(){document.activeElement?.blur();st.querySelectorAll('.shade,.note').forEach(e=>e.remove());noteOf=null}
+function noteDone(){const n=vals(),was=!!notes[noteOf],any=n.some(Boolean);if(any)notes[noteOf]=n;else delete notes[noteOf];unnote();slide();if(any||was)setTimeout(()=>{if(!open)toast(any?T.noted:T.unnoted)},230)}
+st.addEventListener('keydown',e=>{if(e.target.matches('.pen')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click()}
+  if(noteOf&&e.key==='Escape')unnote();if(noteOf&&e.key==='Enter'&&e.target.matches('input')&&!e.isComposing)noteDone()});
 const slide=()=>{clearTimeout(idle);leaving=true;st.querySelector('.pop')?.classList.add('out');idle=setTimeout(shut,200)};
 function toast(m){st.querySelector('.toast')?.remove();st.insertAdjacentHTML('beforeend',`<div class="toast">${m}</div>`);clearTimeout(tt);tt=setTimeout(()=>st.querySelector('.toast')?.remove(),1500)}
 function set(x){const was=hit();ms=new Set(x);saved=ms.size?[...ms].pop():null;if(!hit())tDone=null;else if(!was||tDone===null)tDone=performance.now(),tapS=taps}
@@ -151,9 +174,13 @@ function shut(){clearTimeout(idle);leaving=false;open=false;if(!goal&&v!=='A'&&s
 const finish=(w=0)=>{if(ended)return;clearTimeout(idle);ended=true;const t={ms:Math.round(tDone-t0),ts:tapS,miss,f:taps};setTimeout(()=>onEnd(t),w)};
 function check(){if(hit()&&!open)finish(650)}
 st.addEventListener('click',e=>{
-  if(ended||leaving)return;taps++;
+  if(ended||leaving)return;
+  if(noteOf){if(e.target.closest('[data-x=noted]'))return noteDone();
+    if(!e.target.closest('.note')&&String(vals())===String(notes[noteOf]||['','']))unnote();return} /* 바깥을 누르면 닫되, 쓰던 글이 있으면 지키려고 그대로 둔다 */
+  taps++;
   const b=e.target.closest('[data-x],[data-l]'),x=b?.dataset.x,l=b?.dataset.l;
   if(open&&!e.target.closest('[data-in]')&&(x!=='star'||v==='A')){if(v==='A'){miss++;return}if(goal&&!hit())miss++;return slide()}
+  if(x==='pen')return note(b.closest('[data-l]').dataset.l);
   if(x==='star'){
     if(open)return slide();
     open=true;had=!!saved;multi=v!=='A'&&ms.size>1;cleared=false;if(v==='A')sel=new Set(ms);else if(!saved&&v!=='C')set([goal?'my':rec[0]]);
@@ -163,9 +190,9 @@ st.addEventListener('click',e=>{
     if(goal&&(off?l===goal:l!==goal))miss++;
     clearTimeout(idle);
     if(v==='A'){sel=n;if(!n.size&&saved)set([]);patch()}
-    else if(multi){set(n);patch()}                 /* 여러 개 고르기: 창 유지 */
-    else if(off){cleared=true;set([]);patch();idle=setTimeout(()=>{slide();setTimeout(()=>{if(!open)toast(T.unsaved)},230)},500)} /* 취소: 닫고 알림 */
-    else{set([l]);patch();idle=setTimeout(slide,500)} /* 하나 고르면 바로 닫힘 */
+    else if(multi){if(off)delete notes[l];set(n);patch()}                 /* 여러 개 고르기: 창 유지 */
+    else if(off){cleared=true;notes={};set([]);patch();idle=setTimeout(()=>{slide();setTimeout(()=>{if(!open)toast(T.unsaved)},230)},500)} /* 취소: 닫고 알림 */
+    else{const o=notes[[...ms][0]];notes=o?{[l]:o}:{};set([l]);patch();idle=setTimeout(slide,500)} /* 하나 고르면 바로 닫힘 */
   }else if(x==='multi'){clearTimeout(idle);multi=true;patch()
   }else if(x==='save'){
     if(!sel.size&&!had){miss++;return}
@@ -175,7 +202,7 @@ st.addEventListener('click',e=>{
   else if(x==='new'){miss++;toast(T.nouse)}
   else miss++;
 });
-function start(ver,g,msg,end){v=ver;goal=g;onEnd=end;saved=null;ms=new Set();multi=false;open=ended=false;sel=new Set();taps=miss=0;tDone=null;
+function start(ver,g,msg,end){v=ver;goal=g;notes={};noteOf=null;onEnd=end;saved=null;ms=new Set();multi=false;open=ended=false;sel=new Set();taps=miss=0;tDone=null;
   $('#say span').textContent=msg;ui.hidden=true;run.hidden=false;draw();fit();t0=performance.now()}
 function show(h){clearTimeout(idle);run.hidden=true;ui.hidden=false;ui.innerHTML=h;scrollTo(0,0)}
 $('#quit').onclick=()=>back();
