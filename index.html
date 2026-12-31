@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="저장 테스트">
 <title>저장 방식 4종 테스트</title>
 <meta name="claude:search" content="지도 앱에서 장소를 저장하는 네 가지 화면을 직접 눌러 비교하는 사용성 테스트용 프로토타입. 과제를 따라 저장하면 걸린 시간, 누른 횟수, 잘못 누른 횟수와 가장 편했던 방식이 기록되고, 참가자가 결과를 복사해 보내면 진행자 화면에서 합쳐진다. 한국어와 영어를 지원하는 비공식 디자인 제안 시안.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -38,8 +39,9 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 #st{position:absolute;width:1179px;height:2556px;transform-origin:0 0;background:url(base.jpg);overflow:hidden;user-select:none;-webkit-user-select:none;letter-spacing:-.02em;line-height:1.3}
 #st img{pointer-events:none;-webkit-user-drag:none}
 #st button,#st .abs{position:absolute}
-#say{position:absolute;left:0;right:0;top:0;background:#17181c;color:#fff;padding:2px 14px;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;z-index:5}
-#say span{flex:1}#say button{min-height:44px;padding:0 10px;color:#c9cdd6;font-weight:500}
+#say{position:absolute;left:10px;right:10px;top:0;height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:#fff;z-index:5;pointer-events:none;max-width:460px;margin:auto}
+#say span,#say button::before{background:rgba(23,24,28,.78);border-radius:15px;height:30px;line-height:30px;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#say button{min-width:44px;height:44px;pointer-events:auto;font-size:0;flex:none}#say button::before{content:attr(data-t);display:block;font-size:13px;font-weight:600;color:#fff}
 .pop{position:absolute;background:#fff;border-radius:44px;box-shadow:0 12px 60px rgba(0,0,0,.24),0 0 0 2px rgba(0,0,0,.05);animation:in .16s ease-out}
 @keyframes in{from{opacity:0;transform:scale(.97)}}
 .pop.out{animation:out .2s ease-in forwards;pointer-events:none}@keyframes out{to{opacity:0;transform:scale(.94)}}.hd.no{color:#74778a}
@@ -61,7 +63,7 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 .vs .ck{width:56px;height:56px;margin-left:auto}
 .fade{position:absolute;pointer-events:none}
 .pl{border:3px solid #c5c8ce;border-radius:50%;display:grid;place-items:center;color:#55585f}
-.sheet{position:absolute;left:0;right:0;top:max(201px,var(--vt) + 50px);height:calc(var(--vt) + var(--vh) - max(201px,var(--vt) + 50px));background:#fff;border-radius:64px 64px 0 0;animation:up .24s ease-out}
+.sheet{position:absolute;left:0;right:0;top:max(201px,var(--vt) + 130px);height:calc(var(--vt) + var(--vh) - max(201px,var(--vt) + 130px));background:#fff;border-radius:64px 64px 0 0;animation:up .24s ease-out}
 @keyframes up{from{transform:translateY(40%)}}
 .lr{height:159px;margin:0 54px;border-top:3px solid #eee;display:flex;align-items:center;font-size:46px;font-weight:500;width:calc(100% - 108px);text-align:left}
 #st .lr{position:relative}.lr img{width:104px;margin-right:12px}.lr .ck{width:60px;height:60px;margin-left:auto;margin-right:24px}
@@ -94,7 +96,7 @@ step:(i,j)=>`Design ${i} of 4 · Task ${j} of 3`,ask:n=>`Save this place to your
 voted:n=>`You voted for ${n}.`,cmT:'Anything you’d like to add?',cmS:'Why you chose it, what felt awkward, what you’d like to see. You can also skip this.',mq:'Have you ever saved one place to two lists in a map app?',mo:['Often','Sometimes','Never'],cmL:'Comment',cmP:'Write anything (up to 200 characters)',ok:'Done',
 end:'All done.<br>Thank you!',endS:'One last step: tap <b>Copy my result</b> and paste it in a message to the person who sent you the link. It isn’t sent automatically.',copy:'Copy my result',copied:'Copied',hold:'Press and hold the text below to copy all of it.',other:'Let someone else answer',msg:'Done with the save test! Here’s my result'}};
 let lang='ko',V=VN.ko,VD=VT.ko,T=TX.ko;
-const setLang=l=>{lang=l==='en'?'en':'ko';V=VN[lang];VD=VT[lang];T=TX[lang];document.documentElement.lang=lang;$('#quit').textContent=T.quit;st.style.backgroundImage=lang==='en'?'url(base-en.jpg)':''};
+const setLang=l=>{lang=l==='en'?'en':'ko';V=VN[lang];VD=VT[lang];T=TX[lang];document.documentElement.lang=lang;$('#quit').textContent=T.quit;$('#quit').dataset.t=T.quit;st.style.backgroundImage=lang==='en'?'url(base-en.jpg)':''};
 const nm=(i,l=lang)=>L.find(x=>x[0]===i)[1][l];
 /* 써보기에서는 최근에 쓴 리스트가 맨 앞 (과제에서는 비교가 공평하도록 순서 고정) */
 const FIX=L.map(l=>l[0]);let rec=[...FIX];
@@ -108,11 +110,11 @@ const mark=`<span class="ck">${ck(36)}</span>`;
 
 /* ---------- 저장 화면 엔진 ---------- */
 let ms=new Set(),multi=false,tapS=0,v,saved,open,sel,goal,t0,taps,miss,tDone,idle,tt,onEnd,ended;
-const fit=()=>{const w=innerWidth,h=innerHeight,b=$('#say').offsetHeight,H=h-b;
+const fit=()=>{const w=innerWidth,h=innerHeight,H=h;
   /* 실제 앱 비율을 지키며 줄인다. 낮은 화면이면 지도 윗부분만 덜 보여주고, 저장 창은 보이는 영역 안에 맞춘다 */
   const s=w<600?Math.min(w/1179,H/1980):Math.min(w/1179,H/2556),vh=Math.min(2556,H/s),vt=Math.max(0,Math.min(2556-vh,920));
   st.style.setProperty('--vt',vt+'px');st.style.setProperty('--vh',vh+'px');
-  st.style.transform=`translate(${(w-1179*s)/2}px,${b-vt*s}px) scale(${s})`};
+  st.style.transform=`translate(${(w-1179*s)/2}px,${-vt*s}px) scale(${s})`};
 addEventListener('resize',()=>run.hidden||fit());
 const cnt=l=>l[2]+(ms.has(l[0])?1:0),hit=()=>!!goal&&ms.has(goal);
 const item=(l,on,num)=>`<button data-l="${l[0]}" class="${on?'on':''}"><img src="${l[0]}.png" alt="">${nm(l[0])}${num?`<em>${cnt(l)}</em>`:''}${dot(on)}</button>`;
