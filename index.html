@@ -130,9 +130,9 @@ const typing=()=>document.activeElement?.closest?.('.note label');
 addEventListener('resize',()=>run.hidden||typing()||fit());st.addEventListener('focusout',()=>setTimeout(()=>{if(!run.hidden&&!typing()){scrollTo(0,0);fit()}},120));
 const cnt=l=>l[2]+(ms.has(l[0])?1:0),hit=()=>!!goal&&ms.has(goal);
 const item=(l,on,num)=>`<button data-l="${l[0]}" class="${on?'on':''}"><img src="${l[0]}.png" alt="">${nm(l[0])}${num?`<em>${cnt(l)}</em>`:''}${dot(on,l[0])}</button>`;
-/* 고른 곳은 파란 체크. 가로형 2와 세로형은 안 고른 곳에 회색 체크, 가로형 1은 다중 선택에서만 빈 동그라미 */
+/* 고른 곳은 파란 체크. 안 고른 곳은 가로형 2는 회색 체크, 세로형은 빈 동그라미였다가 다중 선택에서 회색 체크, 가로형 1은 다중 선택에서만 빈 동그라미 */
 const PEN=l=>`<span class="pen ${notes[l]?'has':''}" data-x="pen" role="button" tabindex="0" aria-label="${T.pen}"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.2L16.2 4.6a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.2 19zM14.2 6.6l3.2 3.2"/></svg></span>`;
-const dot=(on,l)=>(v==='D'?PEN(l):'')+(on?mark:v==='C'||v==='D'||multi?`<span class="ck off">${v==='B'?'':ck(v==='D'?36:30,'#b4b7be')}</span>`:''),cur=()=>v==='A'?sel:ms;
+const dot=(on,l)=>(v==='D'?PEN(l):'')+(on?mark:v==='C'||v==='D'||multi?`<span class="ck off">${v==='C'?ck(30,'#b4b7be'):v==='D'&&multi?ck(36,'#b4b7be'):''}</span>`:''),cur=()=>v==='A'?sel:ms;
 const hdIn=()=>saved?`${ck(40,'#03a94d')}${T.saved}`:multi?T.whereN:cleared?T.unsaved:T.where;
 const hd=()=>`<div class="hd ${cleared&&!saved?'no':''}">${hdIn()}</div><button data-x="${multi?'done':'multi'}" class="dn2">${multi?T.ok:T.multi}</button>`;
 function horiz(top,dn){return `<div class="pop wide" data-in style="left:48px;top:${top}px;width:1083px;height:378px"><div class="tip ${dn?'dn':''}" style="left:881px"></div>${hd()}<div style="display:flex;padding-left:24px;position:relative"><div class="hs">${lists().map(l=>item(l,cur().has(l[0]),1)).join('')}</div><div class="fade" style="left:822px;top:0;width:60px;height:230px;background:linear-gradient(90deg,#fff0,#fff)"></div><button data-x="new" style="right:0;top:0;width:200px;height:226px;border-left:2px solid #ebecef;font-size:44px;font-weight:500;white-space:nowrap;color:#55585f"><span class="pl" style="width:100px;height:100px;margin:0 auto 24px">${plus(54)}</span>${T.newl}</button></div></div>`}
