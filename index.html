@@ -20,8 +20,8 @@ h2{font-size:20px;margin:36px 0 12px;font-weight:700}
 p{margin:0 0 12px}.dim{color:#5d616b}
 .go{display:block;width:100%;min-height:56px;border-radius:14px;background:#0a5cff;color:#fff;font-weight:700;font-size:18px}
 .sub{min-height:48px;padding:0 18px;border-radius:12px;background:#eef0f4;font-weight:600}
-.try{display:flex;width:100%;align-items:center;gap:14px;text-align:left;padding:14px 0;border-bottom:1px solid #e4e6eb;min-height:64px}
-.try b{display:block;font-size:17px}.try span{color:#5d616b;font-size:15px}.try i{margin-left:auto;flex:none;font-style:normal;color:#0a5cff;font-weight:600}
+.try{display:flex;width:100%;align-items:center;gap:16px;text-align:left;padding:12px 0;border-bottom:1px solid #e4e6eb;min-height:64px}
+.try svg{flex:none;width:50px;height:100px;display:block;border-radius:6px;box-shadow:0 0 0 1px #d9dce3}.try b{display:block;font-size:17px}.try span{color:#5d616b;font-size:15px}.try i{margin-left:auto;flex:none;font-style:normal;color:#0a5cff;font-weight:600}
 .mid{min-height:100%;display:flex;flex-direction:column;justify-content:center}
 .task{font-size:32px;line-height:1.25;font-weight:800;margin:6px 0 28px;letter-spacing:-.03em}
 .pick{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
@@ -182,10 +182,12 @@ $('#quit').onclick=()=>back();
 /* ---------- 홈: 네 가지를 눌러보기만 한다. 기록은 남기지 않는다 ---------- */
 const TH={ko:{h:'어떤 저장이<br>가장 편할까요?',s:'네 가지를 하나씩 써보고, 제일 편한 방식을 저에게 알려주세요. 별을 눌러 가게를 저장해 보면 돼요.',n:'디자인 제안을 위한 비공식 시안이며 실제 네이버 지도가 아닙니다. 아무것도 기록되지 않아요.',o:'써보기',a:'다시 써보기'},
 en:{h:'Which way of saving feels easiest?',s:'Try all four, then tell me which one you liked best. Just tap the star to save the place.',n:'This is an unofficial design concept, not the real NAVER Map. Nothing is recorded.',o:'Try it',a:'Try again'}};
+function thumb(k){const p={A:[4,22,92,176],B:[4,116,92,28],C:[4,77,92,28],D:[38,116,58,58]}[k];
+  return `<svg viewBox="0 0 100 200" aria-hidden="true"><rect width="100" height="200" rx="10" fill="#dcead9"/><rect y="100" width="100" height="100" fill="#fff"/><rect x="6" y="107" width="44" height="5" rx="2" fill="#9ea2ab"/><circle cx="80" cy="110" r="4" fill="#03a94d"/><rect x="6" y="152" width="88" height="40" rx="5" fill="#e3c9b5"/><rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" rx="6" fill="#0a5cff"/></svg>`}
 const tried=new Set();
 function home(){const H=TH[lang],L2=(l,x)=>`<button class="sub" data-lang="${l}" aria-pressed="${lang===l}" style="${lang===l?'background:#17181c;color:#fff':''}">${x}</button>`;
   show(`<div class="page"><div class="row" style="margin:0 0 24px">${L2('ko','한국어')}${L2('en','English')}</div><h1>${H.h}</h1><p>${H.s}</p>
-<div style="margin-top:14px">${[...'ABDC'].map(k=>`<button class="try" data-k="${k}"><div><b>${V[k]}</b><span>${VD[k]}</span></div><i>${tried.has(k)?H.a:H.o}</i></button>`).join('')}</div>
+<div style="margin-top:14px">${[...'ABDC'].map(k=>`<button class="try" data-k="${k}">${thumb(k)}<div><b>${V[k]}</b><span>${VD[k]}</span></div><i>${tried.has(k)?H.a:H.o}</i></button>`).join('')}</div>
 <p class="dim" style="font-size:15px;margin-top:18px">${H.n}</p></div>`);
   ui.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);home()});
   ui.querySelectorAll('.try').forEach(b=>b.onclick=()=>{tried.add(b.dataset.k);start(b.dataset.k,null,V[b.dataset.k],()=>{})})}
