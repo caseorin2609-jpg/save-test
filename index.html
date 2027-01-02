@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="저장 테스트">
 <title>저장 방식 3종 테스트</title>
-<meta name="claude:search" content="지도 앱에서 장소를 저장하는 세 가지 화면(기존 방식, 가로형, 세로형)을 홈에서 골라 직접 눌러 비교하는 프로토타입. 기존 방식은 저장해도 핀이 업종 아이콘 그대로이고 가게를 닫아야 리스트 이모지가 보이며, 가로형과 세로형은 저장하면 별 버튼의 바탕까지 초록으로 채워진다. 핀은 세 방식 모두 업종 아이콘 그대로이다. 한국어와 영어를 지원하는 비공식 디자인 제안 시안이며 아무것도 기록하지 않는다.">
+<meta name="claude:search" content="지도 앱에서 장소를 저장하는 세 가지 화면(기존 방식, 가로형, 세로형)을 홈에서 골라 직접 눌러 비교하는 프로토타입. 기존 방식은 저장해도 핀이 업종 아이콘 그대로이고 가게를 닫아야 리스트 이모지가 보이며, 가로형과 세로형은 저장하면 별이 초록으로 바뀐다. 핀은 세 방식 모두 업종 아이콘 그대로이다. 한국어와 영어를 지원하는 비공식 디자인 제안 시안이며 아무것도 기록하지 않는다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{color-scheme:light}
@@ -77,7 +77,6 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 .place{position:absolute;inset:0;transform:translateY(calc(var(--up)*-1))}.place.rise{animation:rise .26s ease-out}@keyframes rise{from{transform:translateY(900px)}}
 .c1,.c2,.pic,.gps{position:absolute;background:url(base.jpg)}.en .c1,.en .c2,.en .pic,.en .gps{background-image:url(base-en.jpg)}
 .c1,.c2{left:0;width:1179px}.c1{top:0;height:480px;background-position:0 -1278px}.c2{top:480px;height:798px;background-position:0 -1758px;}
-#st [data-x=star] svg{position:absolute;left:50%;top:50%;width:100px;height:100px;transform:translate(-50%,-50%);pointer-events:none}
 .card{position:absolute;left:0;top:1278px;width:1179px;height:1278px;background:#fff;overflow:hidden;border-radius:64px 64px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.08)}
 .pic{left:36px;top:1062px;width:168px;height:168px;background-position:-36px -1062px;border-radius:26px;box-shadow:0 2px 10px rgba(0,0,0,.22)}.gps{left:1017px;top:1104px;width:126px;height:126px;background-position:-1017px -1104px;border-radius:50%;box-shadow:0 3px 14px rgba(0,0,0,.2)}.low .gps{display:none}
 .home{position:absolute;left:0;right:0;bottom:0;top:min(1624px,calc(var(--vt) + var(--vh) - 491px));background:#fff;border-radius:64px 64px 0 0;overflow:hidden;box-shadow:0 -6px 30px rgba(0,0,0,.08)}.home>img{display:block;width:1179px}
@@ -129,7 +128,7 @@ const mark=`<span class="ck">${ck(36)}</span>`;
 
 /* ---------- 지도 위 핀 ----------
    기존 방식: 가게가 열려 있는 동안은 저장해도 업종 핀(배경 사진의 수저·포크)이 그대로, x로 닫아야 리스트 이모지
-   가로형·세로형: 핀은 똑같이 업종 그대로 두고, 저장하면 별 버튼의 바탕까지 초록으로 채워 보여준다 */
+   가로형·세로형: 핀은 똑같이 업종 그대로 두고, 저장하면 별이 네이버 지도처럼 초록으로 바뀐다 */
 const COL={my:'#05d151',go:'#4595e0',kyu:'#ff5a6e'};
 const STAR=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round" d="M0-23 6.5-7.5 23-6.5 10.5 4.5 14.5 20.5 0 12-14.5 20.5-10.5 4.5-23-6.5-6.5-7.5z"/>`;
 const emo=(l,x,y,R)=>COL[l]?`<circle cx="${x}" cy="${y}" r="${R}" fill="${COL[l]}"/>${STAR(x,y-R*.02,R/44)}`:`<circle cx="${x}" cy="${y}" r="${R}" fill="#fff"/><image href="${l}-pin.png" x="${x-R*.8}" y="${y-R*.62}" width="${R*1.6}" height="${R*1.24}"/>`;
@@ -139,8 +138,6 @@ const mapEl=new Image();mapEl.alt='';mapEl.className='abs';mapEl.style.cssText='
 const pinBox=document.createElement('div');pinBox.innerHTML='<svg class="pin" data-pin="food" viewBox="0 0 160 184"><image href="food-pin.png" width="160" height="184"/></svg>';
 const pinEl=pinBox.firstChild;
 const mkSvg=()=>`<svg class="mk" data-pin="${saved||'food'}" viewBox="0 0 120 120" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))">${saved?`<circle cx="60" cy="60" r="52" fill="#fff"/>${emo(saved,60,60,46)}`:`<rect x="15" y="15" width="90" height="90" rx="24" fill="#f08d6c" stroke="#fff" stroke-width="6"/><g fill="#fff"><circle cx="45" cy="47" r="12"/><rect x="42" y="52" width="6" height="34" rx="3"/><path d="M64 35h5v17h4V35h5v17h4V35h5v19q0 9-8.500 10.500V83q0 3-3 3t-3-3V64.500Q64 63 64 54z"/></g>`}</svg>`;
-/* 가로형·세로형: 저장하면 별뿐 아니라 바탕까지 초록으로 채운다. 크기는 원래 네이버 버튼(동그라미 96, 별 42)과 같다 */
-function pinUp(){const b=st.querySelector('.place [data-x=star]');if(b)b.innerHTML=v!=='A'&&saved?'<svg data-on="green" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#c8f2d8"/><path transform="translate(50 50) scale(.82)" fill="#088941" stroke="#088941" stroke-width="5" stroke-linejoin="round" d="M0-23 6.5-7.5 23-6.5 10.5 4.5 14.5 20.5 0 12-14.5 20.5-10.5 4.5-23-6.5-6.5-7.5z"/></svg>':''}
 const mapView=()=>{const e=lang==='en'?'-en':'';return `${mkSvg()}<button data-x="place" aria-label="${T.place}" style="left:440px;top:780px;width:244px;height:232px;border-radius:30px"></button><div class="home"><img src="home.jpg" alt=""></div><img class="nav" src="nav${e}.jpg" alt=""><div class="bar"></div>`};
 const view=c=>{closed=c;draw();if(!c)st.querySelector('.place').classList.add('rise')};
 
@@ -170,12 +167,12 @@ function sheet(){return `<div class="abs" style="inset:0;background:rgba(0,0,0,.
 function draw(){
     if(closed){st.innerHTML=mapView();st.prepend(mapEl);return}
     st.innerHTML=`<div class="place"><div class="card"><div class="c1"></div><div class="c2"></div></div><div class="pic"></div><div class="gps"></div><img id="s0" src="star0.png" alt="" class="abs" style="left:899px;top:1358px" ${saved?'hidden':''}>`+'<button data-x="star" aria-label="'+T.save+'" style="left:885px;top:1344px;width:132px;height:132px;border-radius:50%"></button><button data-x="exit" aria-label="'+T.close+'" style="left:1017px;top:1344px;width:132px;height:132px;border-radius:50%"></button>'+(!open||v==='A'?'':v==='D'?vert():horiz(1486))+'</div>'+(open&&v==='A'?sheet():'');
-    pinUp();st.prepend(mapEl,pinEl)
+    st.prepend(mapEl,pinEl)
 }
 /* 창은 그대로 두고 바뀐 표시만 갱신 (다시 그리면 창이 깜빡임) */
 const MEMO=()=>`<div class="memo"><div>${T.memo}</div><span>＋ ${T.nick}</span><span>＋ URL</span></div>`;
 function patch(){
-  $('#s0').hidden=!!saved;pinUp();
+  $('#s0').hidden=!!saved;
   st.querySelectorAll('[data-l]').forEach(b=>{const l=L.find(i=>i[0]===b.dataset.l),on=cur().has(l[0]),em=b.querySelector('em');
     if(em)em.textContent=cnt(l);
     if(v==='A'){const c=b.querySelector('.ck');c.classList.toggle('off',!on);c.innerHTML=ck(38,on?'#fff':'#c3c5ca');
