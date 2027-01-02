@@ -37,7 +37,7 @@ th,td{padding:11px 4px;text-align:right;border-bottom:1px solid #e4e6eb}th:first
 textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 /* 테스트 화면: 1179×2556 원본 좌표 그대로 */
 #run{position:fixed;inset:0;background:#dfe2e8;overflow:clip}
-#st{position:absolute;width:1179px;height:2556px;transform-origin:0 0;background:url(base.jpg);overflow:hidden;user-select:none;-webkit-user-select:none;letter-spacing:-.02em;line-height:1.3}
+#st{position:absolute;width:1179px;height:2556px;transform-origin:0 0;background:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;letter-spacing:-.02em;line-height:1.3}
 #st img{pointer-events:none;-webkit-user-drag:none}
 #st button,#st .abs{position:absolute}
 #say{position:absolute;left:10px;right:10px;top:0;height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:#fff;z-index:5;pointer-events:none;max-width:460px;margin:auto}
@@ -74,7 +74,10 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 #st .note .dn3{position:static;display:block;width:100%;height:132px;border-radius:36px;background:#0068ff;color:#fff;font-size:48px;font-weight:600}
 .pin{position:absolute;left:482px;top:726px;width:160px;height:184px;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.38)) drop-shadow(0 4px 7px rgba(0,0,0,.28))}
 .mk{position:absolute;left:502px;top:796px;width:120px;height:120px;pointer-events:none}
-#st.mv{transition:transform .28s ease-out}
+.place{position:absolute;inset:0;transform:translateY(calc(var(--up)*-1))}.place.rise{animation:rise .26s ease-out}@keyframes rise{from{transform:translateY(900px)}}
+.card,.pic,.gps{position:absolute;background:url(base.jpg)}.en .card,.en .pic,.en .gps{background-image:url(base-en.jpg)}
+.card{left:0;top:1278px;width:1179px;height:1278px;background-position:0 -1278px;border-radius:64px 64px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.08)}
+.pic{left:36px;top:1062px;width:168px;height:168px;background-position:-36px -1062px;border-radius:26px;box-shadow:0 2px 10px rgba(0,0,0,.22)}.gps{left:1017px;top:1104px;width:126px;height:126px;background-position:-1017px -1104px;border-radius:50%;box-shadow:0 3px 14px rgba(0,0,0,.2)}.low .gps{display:none}
 .home{position:absolute;left:0;right:0;bottom:0;top:min(1624px,calc(var(--vt) + var(--vh) - 491px));background:#fff;border-radius:64px 64px 0 0;overflow:hidden;box-shadow:0 -6px 30px rgba(0,0,0,.08)}.home>img{display:block;width:1179px}
 .nav{position:absolute;left:60px;top:calc(var(--vt) + var(--vh) - 250px);width:1059px;height:187px;border-radius:94px;box-shadow:0 14px 50px rgba(0,0,0,.18)}.bar{position:absolute;left:380px;top:calc(var(--vt) + var(--vh) - 38px);width:420px;height:15px;border-radius:9px;background:#000}
 .fade{position:absolute;pointer-events:none}
@@ -112,7 +115,7 @@ ask:n=>`Save this place to your “${n}” list`,start:'Start',time:'The timer s
 voted:n=>`You voted for ${n}.`,cmT:'Anything you’d like to add?',cmS:'Why you chose it, what felt awkward, what you’d like to see. You can also skip this.',mq:'Have you ever saved one place to two lists in a map app?',mo:['Often','Sometimes','Never'],cmL:'Comment',cmP:'Write anything (up to 200 characters)',ok:'Done',
 end:'All done.<br>Thank you!',endS:'One last step: tap <b>Copy my result</b> and paste it in a message to the person who sent you the link. It isn’t sent automatically.',copy:'Copy my result',copied:'Copied',hold:'Press and hold the text below to copy all of it.',other:'Let someone else answer',msg:'Done with the save test! Here’s my result'}};
 let lang='ko',V=VN.ko,VD=VT.ko,T=TX.ko;
-const setLang=l=>{lang=l==='en'?'en':'ko';V=VN[lang];VD=VT[lang];T=TX[lang];document.documentElement.lang=lang;$('#quit').textContent=T.quit;$('#quit').dataset.t=T.quit;st.style.backgroundImage=lang==='en'?'url(base-en.jpg)':''};
+const setLang=l=>{lang=l==='en'?'en':'ko';V=VN[lang];VD=VT[lang];T=TX[lang];document.documentElement.lang=lang;$('#quit').textContent=T.quit;$('#quit').dataset.t=T.quit;st.classList.toggle('en',lang==='en');mapEl.src=lang==='en'?'map-en.jpg':'map.jpg'};
 const nm=(i,l=lang)=>L.find(x=>x[0]===i)[1][l];
 /* 써보기에서는 최근에 쓴 리스트가 맨 앞 (과제에서는 비교가 공평하도록 순서 고정) */
 const FIX=L.map(l=>l[0]);let rec=[...FIX];
@@ -131,18 +134,20 @@ const emo=(l,x,y,R)=>COL[l]?`<circle cx="${x}" cy="${y}" r="${R}" fill="${COL[l]
 const pinOf=()=>closed||v==='A'?'':saved||'';
 /* 핀은 하나만 만들어 계속 쓰고, 리스트를 바꾸면 안의 색과 그림만 바꾼다 (움직임 없음).
    모양은 네이버 핀 캡처를 재서 맞췄다: 둥근 끝, 흰 테두리, 안은 리스트 색 하나로 채움 */
-const pinBox=document.createElement('div');pinBox.innerHTML=`<svg class="pin" viewBox="0 0 160 184"><path d="M126.7 126.7A66 66 0 1 0 33.3 126.7L75.8 169.1A6 6 0 0 0 84.2 169.1Z" fill="#fff"/>${L.map(([l])=>`<g data-i="${l}" opacity="0"><path d="M120.3 120.3A57 57 0 1 0 39.7 120.3L74.7 155.3A7.5 7.5 0 0 0 85.3 155.3Z" fill="${COL[l]||'#fff'}"/>${COL[l]?STAR(80,79,1.3):`<image href="${l}-pin.png" x="34" y="44" width="92" height="72"/>`}</g>`).join('')}</svg>`;
+const mapEl=new Image();mapEl.alt='';mapEl.className='abs';mapEl.style.cssText='left:0;top:0;width:1179px;height:1665px';
+const pinBox=document.createElement('div');pinBox.innerHTML=`<svg class="pin" viewBox="0 0 160 184"><path d="M126.7 126.7A66 66 0 1 0 33.3 126.7L75.8 169.1A6 6 0 0 0 84.2 169.1Z" fill="#fff"/><image data-i="food" href="food-pin.png" width="160" height="184"/>${L.map(([l])=>`<g data-i="${l}" opacity="0"><path d="M120.3 120.3A57 57 0 1 0 39.7 120.3L74.7 155.3A7.5 7.5 0 0 0 85.3 155.3Z" fill="${COL[l]||'#fff'}"/>${COL[l]?STAR(80,79,1.3):`<image href="${l}-pin.png" x="34" y="44" width="92" height="72"/>`}</g>`).join('')}</svg>`;
 const pinEl=pinBox.firstChild;
 const mkSvg=()=>`<svg class="mk" data-pin="${saved||'food'}" viewBox="0 0 120 120" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))">${saved?`<circle cx="60" cy="60" r="52" fill="#fff"/>${emo(saved,60,60,46)}`:`<rect x="15" y="15" width="90" height="90" rx="24" fill="#f08d6c" stroke="#fff" stroke-width="6"/><g fill="#fff"><circle cx="45" cy="47" r="12"/><rect x="42" y="52" width="6" height="34" rx="3"/><path d="M64 35h5v17h4V35h5v17h4V35h5v19q0 9-8.500 10.500V83q0 3-3 3t-3-3V64.500Q64 63 64 54z"/></g>`}</svg>`;
-function pinUp(){const l=pinOf();pinEl.style.opacity=l?1:0;if(l)pinEl.querySelectorAll('[data-i]').forEach(g=>g.setAttribute('opacity',g.dataset.i===l?1:0));pinEl.dataset.pin=l}
-const mapView=()=>{const e=lang==='en'?'-en':'';return `<img src="map${e}.jpg" alt="" class="abs" style="left:0;top:0;width:1179px;height:1665px">${mkSvg()}<button data-x="place" aria-label="${T.place}" style="left:440px;top:780px;width:244px;height:232px;border-radius:30px"></button><div class="home"><img src="home.jpg" alt=""></div><img class="nav" src="nav${e}.jpg" alt=""><div class="bar"></div>`};
-const view=c=>{closed=c;st.classList.add('mv');draw();fit();setTimeout(()=>st.classList.remove('mv'),320)};
+function pinUp(){const l=pinOf();pinEl.querySelectorAll('[data-i]').forEach(g=>g.setAttribute('opacity',g.dataset.i===(l||'food')?1:0));pinEl.dataset.pin=l||'food'}
+const mapView=()=>{const e=lang==='en'?'-en':'';return `${mkSvg()}<button data-x="place" aria-label="${T.place}" style="left:440px;top:780px;width:244px;height:232px;border-radius:30px"></button><div class="home"><img src="home.jpg" alt=""></div><img class="nav" src="nav${e}.jpg" alt=""><div class="bar"></div>`};
+const view=c=>{closed=c;draw();if(!c)st.querySelector('.place').classList.add('rise')};
 
 /* ---------- 저장 화면 엔진 ---------- */
 let closed=false,notes={},noteOf=null,cleared=false,ms=new Set(),multi=false,tapS=0,v,saved,open,sel,goal,t0,taps,miss,tDone,idle,tt,onEnd,ended;
 const fit=()=>{const w=innerWidth,h=innerHeight,H=h;
   /* 실제 앱 비율을 지키며 줄인다. 낮은 화면이면 지도 윗부분만 덜 보여주고, 저장 창은 보이는 영역 안에 맞춘다 */
-  const s=w<600?Math.min(w/1179,H/1980):Math.min(w/1179,H/2556),vh=Math.min(2556,H/s),vt=closed?Math.max(0,2115-vh):Math.max(0,Math.min(2556-vh,920));
+  const s=w<600?Math.min(w/1179,H/1980):Math.min(w/1179,H/2556),vh=Math.min(2556,H/s),bot=Math.max(2210,vh),vt=bot-vh,up=Math.min(256,Math.max(0,2556-bot)); /* 지도 위치는 가게를 열고 닫아도 같다. 낮은 화면에서는 가게 창이 그만큼 더 올라온다 */
+  st.style.setProperty('--up',up+'px');st.classList.toggle('low',up>100);
   st.style.setProperty('--vt',vt+'px');st.style.setProperty('--vh',vh+'px');
   st.style.transform=`translate(${(w-1179*s)/2}px,${-vt*s}px) scale(${s})`};
 /* 글을 쓰는 동안 키보드가 올라와도 화면 크기를 바꾸지 않는다 */
@@ -161,9 +166,9 @@ function sheet(){return `<div class="abs" style="inset:0;background:rgba(0,0,0,.
 <div style="position:absolute;top:249px;left:0;right:0;bottom:calc(min(126px,var(--vh)*.05) + 176px);overflow-y:auto;overscroll-behavior:contain;border-top:3px solid #ebecef"><button data-x="new" class="lr" style="border:0;color:#8a8d94"><span class="pl" style="width:72px;height:72px;margin:0 38px 0 6px">${plus(44)}</span>${T.newl2}</button>${L.map(l=>`<button class="lr" data-l="${l[0]}"><img src="${l[0]}.png" alt="">${nm(l[0])}<em>${cnt(l)}</em><span class="ck ${sel.has(l[0])?'':'off'}">${ck(38,sel.has(l[0])?'#fff':'#c3c5ca')}</span></button>${sel.has(l[0])?MEMO():''}`).join('')}</div>
 <button data-x="save" style="left:48px;right:48px;bottom:min(126px,var(--vh)*.05);height:144px;border-radius:36px;font-size:48px;font-weight:500;background:${sel.size?'#0068ff;color:#fff':'#eff0f3;color:#9a9da4'}">${T.save}</button></div>`}
 function draw(){
-    if(closed){st.innerHTML=mapView();return}
-    st.innerHTML=`<img id="s0" src="star0.png" alt="" class="abs" style="left:899px;top:1358px" ${saved?'hidden':''}>`+'<button data-x="star" aria-label="'+T.save+'" style="left:885px;top:1344px;width:132px;height:132px;border-radius:50%"></button><button data-x="exit" aria-label="'+T.close+'" style="left:1017px;top:1344px;width:132px;height:132px;border-radius:50%"></button>'+(!open?'':v==='A'?sheet():v==='D'?vert():horiz(1486));
-    pinUp();st.prepend(pinEl)
+    if(closed){st.innerHTML=mapView();st.prepend(mapEl);return}
+    st.innerHTML=`<div class="place"><div class="card"></div><div class="pic"></div><div class="gps"></div><img id="s0" src="star0.png" alt="" class="abs" style="left:899px;top:1358px" ${saved?'hidden':''}>`+'<button data-x="star" aria-label="'+T.save+'" style="left:885px;top:1344px;width:132px;height:132px;border-radius:50%"></button><button data-x="exit" aria-label="'+T.close+'" style="left:1017px;top:1344px;width:132px;height:132px;border-radius:50%"></button>'+(!open||v==='A'?'':v==='D'?vert():horiz(1486))+'</div>'+(open&&v==='A'?sheet():'');
+    pinUp();st.prepend(mapEl,pinEl)
 }
 /* 창은 그대로 두고 바뀐 표시만 갱신 (다시 그리면 창이 깜빡임) */
 const MEMO=()=>`<div class="memo"><div>${T.memo}</div><span>＋ ${T.nick}</span><span>＋ URL</span></div>`;
@@ -244,7 +249,7 @@ function home(){const H=TH[lang],L2=(l,x)=>`<button class="sub" data-lang="${l}"
 <p class="dim" style="font-size:15px;margin-top:18px">${H.n}</p></div>`);
   ui.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);home()});
   ui.querySelectorAll('.try').forEach(b=>b.onclick=()=>{tried.add(b.dataset.k);start(b.dataset.k,null,V[b.dataset.k],()=>{})})}
-['map.jpg','home.jpg','nav.jpg','ramen-pin.png','meat-pin.png'].forEach(f=>new Image().src=f);
+['base.jpg','home.jpg','nav.jpg','ramen-pin.png','meat-pin.png'].forEach(f=>new Image().src=f);
 setLang(/^ko/i.test(navigator.language||'')?'ko':'en');home();
 }
 </script></body></html>
