@@ -72,7 +72,7 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 .note :focus{outline:4px solid #0068ff}
 .note small{position:absolute;right:48px;bottom:30px;font-size:40px;color:#74777f;pointer-events:none}.note input+small{bottom:44px}.note small b{font-weight:500;color:#33353b}
 #st .note .dn3{position:static;display:block;width:100%;height:132px;border-radius:36px;background:#0068ff;color:#fff;font-size:48px;font-weight:600}
-.pin{position:absolute;left:482px;top:726px;width:160px;height:184px;pointer-events:none;transform-origin:50% 92%}.pin.pop1{animation:pin .32s cubic-bezier(.2,1.5,.4,1)}@keyframes pin{from{transform:scale(.72)}}
+.pin{position:absolute;left:482px;top:726px;width:160px;height:184px;pointer-events:none;transform-origin:50% 92%}
 .mk{position:absolute;left:502px;top:796px;width:120px;height:120px;pointer-events:none}
 #st.mv{transition:transform .28s ease-out}
 .home{position:absolute;left:0;right:0;bottom:0;top:min(1624px,calc(var(--vt) + var(--vh) - 491px));background:#fff;border-radius:64px 64px 0 0;overflow:hidden;box-shadow:0 -6px 30px rgba(0,0,0,.08)}.home>img{display:block;width:1179px}
@@ -128,9 +128,11 @@ const mark=`<span class="ck">${ck(36)}</span>`;
 const COL={my:'#05d151',go:'#4595e0',kyu:'#ff5a6e'};
 const emo=(l,x,y,R)=>COL[l]?`<circle cx="${x}" cy="${y}" r="${R}" fill="${COL[l]}"/><path transform="translate(${x} ${y-R*.02}) scale(${R/44})" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round" d="M0-23 6.5-7.5 23-6.5 10.5 4.5 14.5 20.500 0 12-14.500 20.500-10.500 4.500-23-6.500-6.500-7.500z"/>`:`<circle cx="${x}" cy="${y}" r="${R}" fill="#fff"/><image href="${l}-pin.png" x="${x-R*.8}" y="${y-R*.62}" width="${R*1.6}" height="${R*1.24}"/>`;
 const pinOf=()=>closed||v==='A'?'':saved||'';
-const pinSvg=l=>l?`<svg class="pin" data-pin="${l}" viewBox="0 0 160 184"><path d="M80 166 34 117a59 59 0 1 1 92 0z" fill="#f76653" stroke="#fff" stroke-width="18" stroke-linejoin="round" paint-order="stroke"/>${emo(l,80,80,47)}</svg>`:'';
+/* 핀은 하나만 만들어 계속 쓰고, 리스트를 바꾸면 안의 그림만 바꾼다 (움직임 없음) */
+const pinBox=document.createElement('div');pinBox.innerHTML=`<svg class="pin" viewBox="0 0 160 184"><path d="M80 166 34 117a59 59 0 1 1 92 0z" fill="#f76653" stroke="#fff" stroke-width="18" stroke-linejoin="round" paint-order="stroke"/>${L.map(l=>`<g data-i="${l[0]}" opacity="0">${emo(l[0],80,80,47)}</g>`).join('')}</svg>`;
+const pinEl=pinBox.firstChild;
 const mkSvg=()=>`<svg class="mk" data-pin="${saved||'food'}" viewBox="0 0 120 120" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))">${saved?`<circle cx="60" cy="60" r="52" fill="#fff"/>${emo(saved,60,60,46)}`:`<rect x="15" y="15" width="90" height="90" rx="24" fill="#f08d6c" stroke="#fff" stroke-width="6"/><g fill="#fff"><circle cx="45" cy="47" r="12"/><rect x="42" y="52" width="6" height="34" rx="3"/><path d="M64 35h5v17h4V35h5v17h4V35h5v19q0 9-8.500 10.500V83q0 3-3 3t-3-3V64.500Q64 63 64 54z"/></g>`}</svg>`;
-function pinUp(){const l=pinOf(),o=st.querySelector('.pin');if((o?.dataset.pin||'')===l)return;o?.remove();if(l){st.insertAdjacentHTML('afterbegin',pinSvg(l));st.querySelector('.pin').classList.add('pop1')}}
+function pinUp(){const l=pinOf();pinEl.style.opacity=l?1:0;if(l)pinEl.querySelectorAll('[data-i]').forEach(g=>g.setAttribute('opacity',g.dataset.i===l?1:0));pinEl.dataset.pin=l}
 const mapView=()=>{const e=lang==='en'?'-en':'';return `<img src="map${e}.jpg" alt="" class="abs" style="left:0;top:0;width:1179px;height:1665px">${mkSvg()}<button data-x="place" aria-label="${T.place}" style="left:440px;top:780px;width:244px;height:232px;border-radius:30px"></button><div class="home"><img src="home.jpg" alt=""></div><img class="nav" src="nav${e}.jpg" alt=""><div class="bar"></div>`};
 const view=c=>{closed=c;st.classList.add('mv');draw();fit();setTimeout(()=>st.classList.remove('mv'),320)};
 
@@ -158,8 +160,8 @@ function sheet(){return `<div class="abs" style="inset:0;background:rgba(0,0,0,.
 <button data-x="save" style="left:48px;right:48px;bottom:min(126px,var(--vh)*.05);height:144px;border-radius:36px;font-size:48px;font-weight:500;background:${sel.size?'#0068ff;color:#fff':'#eff0f3;color:#9a9da4'}">${T.save}</button></div>`}
 function draw(){
     if(closed){st.innerHTML=mapView();return}
-    st.innerHTML=pinSvg(pinOf())+`<img id="s0" src="star0.png" alt="" class="abs" style="left:899px;top:1358px" ${saved?'hidden':''}>`+'<button data-x="star" aria-label="'+T.save+'" style="left:885px;top:1344px;width:132px;height:132px;border-radius:50%"></button><button data-x="exit" aria-label="'+T.close+'" style="left:1017px;top:1344px;width:132px;height:132px;border-radius:50%"></button>'+(!open?'':v==='A'?sheet():v==='D'?vert():horiz(1486));
-  
+    st.innerHTML=`<img id="s0" src="star0.png" alt="" class="abs" style="left:899px;top:1358px" ${saved?'hidden':''}>`+'<button data-x="star" aria-label="'+T.save+'" style="left:885px;top:1344px;width:132px;height:132px;border-radius:50%"></button><button data-x="exit" aria-label="'+T.close+'" style="left:1017px;top:1344px;width:132px;height:132px;border-radius:50%"></button>'+(!open?'':v==='A'?sheet():v==='D'?vert():horiz(1486));
+    pinUp();st.prepend(pinEl)
 }
 /* 창은 그대로 두고 바뀐 표시만 갱신 (다시 그리면 창이 깜빡임) */
 const MEMO=()=>`<div class="memo"><div>${T.memo}</div><span>＋ ${T.nick}</span><span>＋ URL</span></div>`;
