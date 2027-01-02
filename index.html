@@ -2,8 +2,8 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="저장 테스트">
-<title>저장 방식 4종 테스트</title>
-<meta name="claude:search" content="지도 앱에서 장소를 저장하는 네 가지 화면(기존 방식, 가로형 1, 세로형, 가로형 2)을 홈에서 골라 직접 눌러 비교하는 프로토타입. 한국어와 영어를 지원하는 비공식 디자인 제안 시안이며 아무것도 기록하지 않는다.">
+<title>저장 방식 3종 테스트</title>
+<meta name="claude:search" content="지도 앱에서 장소를 저장하는 세 가지 화면(기존 방식, 가로형, 세로형)을 홈에서 골라 직접 눌러 비교하는 프로토타입. 기존 방식은 저장해도 핀이 업종 아이콘 그대로이고 가게를 닫아야 리스트 이모지가 보이며, 가로형과 세로형은 저장하는 순간 핀이 리스트 이모지로 바뀐다. 한국어와 영어를 지원하는 비공식 디자인 제안 시안이며 아무것도 기록하지 않는다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{color-scheme:light}
@@ -72,6 +72,11 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 .note :focus{outline:4px solid #0068ff}
 .note small{position:absolute;right:48px;bottom:30px;font-size:40px;color:#74777f;pointer-events:none}.note input+small{bottom:44px}.note small b{font-weight:500;color:#33353b}
 #st .note .dn3{position:static;display:block;width:100%;height:132px;border-radius:36px;background:#0068ff;color:#fff;font-size:48px;font-weight:600}
+.pin{position:absolute;left:482px;top:726px;width:160px;height:184px;pointer-events:none;transform-origin:50% 92%}.pin.pop1{animation:pin .32s cubic-bezier(.2,1.5,.4,1)}@keyframes pin{from{transform:scale(.72)}}
+.mk{position:absolute;left:502px;top:796px;width:120px;height:120px;pointer-events:none}
+#st.mv{transition:transform .28s ease-out}
+.home{position:absolute;left:0;right:0;bottom:0;top:min(1624px,calc(var(--vt) + var(--vh) - 491px));background:#fff;border-radius:64px 64px 0 0;overflow:hidden;box-shadow:0 -6px 30px rgba(0,0,0,.08)}.home>img{display:block;width:1179px}
+.nav{position:absolute;left:60px;top:calc(var(--vt) + var(--vh) - 250px);width:1059px;height:187px;border-radius:94px;box-shadow:0 14px 50px rgba(0,0,0,.18)}.bar{position:absolute;left:380px;top:calc(var(--vt) + var(--vh) - 38px);width:420px;height:15px;border-radius:9px;background:#000}
 .fade{position:absolute;pointer-events:none}
 .pl{border:3px solid #c5c8ce;border-radius:50%;display:grid;place-items:center;color:#55585f}
 .sheet{position:absolute;left:0;right:0;top:max(201px,var(--vt) + 130px);height:calc(var(--vt) + var(--vh) - max(201px,var(--vt) + 130px));background:#fff;border-radius:64px 64px 0 0;animation:up .24s ease-out}
@@ -87,8 +92,8 @@ textarea{width:100%;height:120px;margin-top:12px;font-size:16px}
 <script>
 {
 const $=s=>document.querySelector(s),ui=$('#ui'),st=$('#st'),run=$('#run');
-const VN={ko:{A:'기존 방식',B:'가로형 1',C:'가로형 2',D:'세로형'},en:{A:'Current design',B:'Row 1',C:'Row 2',D:'Column'}};
-const VT={ko:{A:'별 → 리스트 → 저장 버튼',B:'별을 누르면 바로 저장, 가로 목록',C:'리스트를 고르면 저장, 가로 목록',D:'별을 누르면 바로 저장, 펜으로 메모'},en:{A:'Star → list → Save button',B:'Star saves right away, lists in a row',C:'Pick a list and it saves, lists in a row',D:'Star saves right away, pen adds a note'}};
+const VN={ko:{A:'기존 방식',B:'가로형',D:'세로형'},en:{A:'Current design',B:'Row',D:'Column'}};
+const VT={ko:{A:'별 → 리스트 → 저장 버튼',B:'별을 누르면 바로 저장, 가로 목록',D:'별을 누르면 바로 저장, 펜으로 메모'},en:{A:'Star → list → Save button',B:'Star saves right away, lists in a row',D:'Star saves right away, pen adds a note'}};
 const L=[['my',{ko:'내 장소',en:'My places'},4],['ramen',{ko:'라멘',en:'Ramen'},3],['meat',{ko:'고기',en:'BBQ'},2],['go',{ko:'갈곳',en:'To visit'},7],['kyu',{ko:'카페',en:'Cafe'},1]];
 const TX={ko:{
 where:'어디에 저장할까요?',whereN:'여러 개 골라주세요',multi:'다중 선택',saved:'저장됐어요',unsaved:'저장을 취소했어요',newl:'새 리스트',newl2:'새 리스트 만들기',memo:'메모를 남겨주세요.',url:'관련 URL을 추가해주세요.',pen:'메모 쓰기',noted:'메모를 저장했어요',unnoted:'메모를 지웠어요',nick:'별명',save:'저장',close:'닫기',place:'일도씨닭갈비 광화문점',kind:'닭갈비 • 서울 중구',nouse:'이 테스트에서는 쓰지 않아요',quit:'‹ 뒤로',skip:'다음 버전 ›',
@@ -112,17 +117,28 @@ const nm=(i,l=lang)=>L.find(x=>x[0]===i)[1][l];
 /* 써보기에서는 최근에 쓴 리스트가 맨 앞 (과제에서는 비교가 공평하도록 순서 고정) */
 const FIX=L.map(l=>l[0]);let rec=[...FIX];
 const lists=()=>(goal||v==='A'?FIX:rec).map(i=>L.find(l=>l[0]===i));
-const ORD=['ABDC','BCAD','CDBA','DACB'],TASK=['my','ramen','kyu'];
 const back=()=>home();
 const ck=(s,c='#fff')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const plus=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
 const mark=`<span class="ck">${ck(36)}</span>`;
 
+/* ---------- 지도 위 핀 ----------
+   기존 방식: 가게가 열려 있는 동안은 저장해도 업종 핀(배경 사진의 수저·포크)이 그대로, x로 닫아야 리스트 이모지
+   가로형·세로형: 저장하는 순간부터 핀에 리스트 이모지 */
+const COL={my:'#05d151',go:'#4595e0',kyu:'#ff5a6e'};
+const emo=(l,x,y,R)=>COL[l]?`<circle cx="${x}" cy="${y}" r="${R}" fill="${COL[l]}"/><path transform="translate(${x} ${y-R*.02}) scale(${R/44})" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round" d="M0-23 6.5-7.5 23-6.5 10.5 4.5 14.5 20.500 0 12-14.500 20.500-10.500 4.500-23-6.500-6.500-7.500z"/>`:`<circle cx="${x}" cy="${y}" r="${R}" fill="#fff"/><image href="${l}-pin.png" x="${x-R*.8}" y="${y-R*.62}" width="${R*1.6}" height="${R*1.24}"/>`;
+const pinOf=()=>closed||v==='A'?'':saved||'';
+const pinSvg=l=>l?`<svg class="pin" data-pin="${l}" viewBox="0 0 160 184"><path d="M80 166 34 117a59 59 0 1 1 92 0z" fill="#f76653" stroke="#fff" stroke-width="18" stroke-linejoin="round" paint-order="stroke"/>${emo(l,80,80,47)}</svg>`:'';
+const mkSvg=()=>`<svg class="mk" data-pin="${saved||'food'}" viewBox="0 0 120 120" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))">${saved?`<circle cx="60" cy="60" r="52" fill="#fff"/>${emo(saved,60,60,46)}`:`<rect x="15" y="15" width="90" height="90" rx="24" fill="#f08d6c" stroke="#fff" stroke-width="6"/><g fill="#fff"><circle cx="45" cy="47" r="12"/><rect x="42" y="52" width="6" height="34" rx="3"/><path d="M64 35h5v17h4V35h5v17h4V35h5v19q0 9-8.500 10.500V83q0 3-3 3t-3-3V64.500Q64 63 64 54z"/></g>`}</svg>`;
+function pinUp(){const l=pinOf(),o=st.querySelector('.pin');if((o?.dataset.pin||'')===l)return;o?.remove();if(l){st.insertAdjacentHTML('afterbegin',pinSvg(l));st.querySelector('.pin').classList.add('pop1')}}
+const mapView=()=>{const e=lang==='en'?'-en':'';return `<img src="map${e}.jpg" alt="" class="abs" style="left:0;top:0;width:1179px;height:1665px">${mkSvg()}<button data-x="place" aria-label="${T.place}" style="left:440px;top:780px;width:244px;height:232px;border-radius:30px"></button><div class="home"><img src="home.jpg" alt=""></div><img class="nav" src="nav${e}.jpg" alt=""><div class="bar"></div>`};
+const view=c=>{closed=c;st.classList.add('mv');draw();fit();setTimeout(()=>st.classList.remove('mv'),320)};
+
 /* ---------- 저장 화면 엔진 ---------- */
-let notes={},noteOf=null,cleared=false,ms=new Set(),multi=false,tapS=0,v,saved,open,sel,goal,t0,taps,miss,tDone,idle,tt,onEnd,ended;
+let closed=false,notes={},noteOf=null,cleared=false,ms=new Set(),multi=false,tapS=0,v,saved,open,sel,goal,t0,taps,miss,tDone,idle,tt,onEnd,ended;
 const fit=()=>{const w=innerWidth,h=innerHeight,H=h;
   /* 실제 앱 비율을 지키며 줄인다. 낮은 화면이면 지도 윗부분만 덜 보여주고, 저장 창은 보이는 영역 안에 맞춘다 */
-  const s=w<600?Math.min(w/1179,H/1980):Math.min(w/1179,H/2556),vh=Math.min(2556,H/s),vt=Math.max(0,Math.min(2556-vh,920));
+  const s=w<600?Math.min(w/1179,H/1980):Math.min(w/1179,H/2556),vh=Math.min(2556,H/s),vt=closed?Math.max(0,2115-vh):Math.max(0,Math.min(2556-vh,920));
   st.style.setProperty('--vt',vt+'px');st.style.setProperty('--vh',vh+'px');
   st.style.transform=`translate(${(w-1179*s)/2}px,${-vt*s}px) scale(${s})`};
 /* 글을 쓰는 동안 키보드가 올라와도 화면 크기를 바꾸지 않는다 */
@@ -130,9 +146,9 @@ const typing=()=>document.activeElement?.closest?.('.note label');
 addEventListener('resize',()=>run.hidden||typing()||fit());st.addEventListener('focusout',()=>setTimeout(()=>{if(!run.hidden&&!typing()){scrollTo(0,0);fit()}},120));
 const cnt=l=>l[2]+(ms.has(l[0])?1:0),hit=()=>!!goal&&ms.has(goal);
 const item=(l,on,num)=>`<button data-l="${l[0]}" class="${on?'on':''}"><img src="${l[0]}.png" alt="">${nm(l[0])}${num?`<em>${cnt(l)}</em>`:''}${dot(on,l[0])}</button>`;
-/* 고른 곳은 파란 체크. 안 고른 곳은 가로형 2는 회색 체크, 세로형은 빈 동그라미였다가 다중 선택에서 회색 체크, 가로형 1은 다중 선택에서만 빈 동그라미 */
+/* 고른 곳은 파란 체크. 안 고른 곳은 세로형은 빈 동그라미였다가 다중 선택에서 회색 체크, 가로형 1은 다중 선택에서만 빈 동그라미 */
 const PEN=l=>`<span class="pen ${notes[l]?'has':''}" data-x="pen" role="button" tabindex="0" aria-label="${T.pen}"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.2L16.2 4.6a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.2 19zM14.2 6.6l3.2 3.2"/></svg></span>`;
-const dot=(on,l)=>(v==='D'?PEN(l):'')+(on?mark:v==='C'||v==='D'||multi?`<span class="ck off">${v==='C'?ck(30,'#b4b7be'):v==='D'&&multi?ck(36,'#b4b7be'):''}</span>`:''),cur=()=>v==='A'?sel:ms;
+const dot=(on,l)=>(v==='D'?PEN(l):'')+(on?mark:v==='D'||multi?`<span class="ck off">${v==='D'&&multi?ck(36,'#b4b7be'):''}</span>`:''),cur=()=>v==='A'?sel:ms;
 const hdIn=()=>saved?`${ck(40,'#03a94d')}${T.saved}`:multi?T.whereN:cleared?T.unsaved:T.where;
 const hd=()=>`<div class="hd ${cleared&&!saved?'no':''}">${hdIn()}</div><button data-x="${multi?'done':'multi'}" class="dn2">${multi?T.ok:T.multi}</button>`;
 function horiz(top,dn){return `<div class="pop wide" data-in style="left:48px;top:${top}px;width:1083px;height:378px"><div class="tip ${dn?'dn':''}" style="left:881px"></div>${hd()}<div style="display:flex;padding-left:24px;position:relative"><div class="hs">${lists().map(l=>item(l,cur().has(l[0]),1)).join('')}</div><div class="fade" style="left:822px;top:0;width:60px;height:230px;background:linear-gradient(90deg,#fff0,#fff)"></div><button data-x="new" style="right:0;top:0;width:200px;height:226px;border-left:2px solid #ebecef;font-size:44px;font-weight:500;white-space:nowrap;color:#55585f"><span class="pl" style="width:100px;height:100px;margin:0 auto 24px">${plus(54)}</span>${T.newl}</button></div></div>`}
@@ -141,13 +157,14 @@ function sheet(){return `<div class="abs" style="inset:0;background:rgba(0,0,0,.
 <div style="position:absolute;top:249px;left:0;right:0;bottom:calc(min(126px,var(--vh)*.05) + 176px);overflow-y:auto;overscroll-behavior:contain;border-top:3px solid #ebecef"><button data-x="new" class="lr" style="border:0;color:#8a8d94"><span class="pl" style="width:72px;height:72px;margin:0 38px 0 6px">${plus(44)}</span>${T.newl2}</button>${L.map(l=>`<button class="lr" data-l="${l[0]}"><img src="${l[0]}.png" alt="">${nm(l[0])}<em>${cnt(l)}</em><span class="ck ${sel.has(l[0])?'':'off'}">${ck(38,sel.has(l[0])?'#fff':'#c3c5ca')}</span></button>${sel.has(l[0])?MEMO():''}`).join('')}</div>
 <button data-x="save" style="left:48px;right:48px;bottom:min(126px,var(--vh)*.05);height:144px;border-radius:36px;font-size:48px;font-weight:500;background:${sel.size?'#0068ff;color:#fff':'#eff0f3;color:#9a9da4'}">${T.save}</button></div>`}
 function draw(){
-    st.innerHTML=`<img id="s0" src="star0.png" alt="" class="abs" style="left:899px;top:1358px" ${saved?'hidden':''}>`+'<button data-x="star" aria-label="'+T.save+'" style="left:885px;top:1344px;width:132px;height:132px;border-radius:50%"></button>'+(!open?'':v==='A'?sheet():v==='D'?vert():horiz(1486));
+    if(closed){st.innerHTML=mapView();return}
+    st.innerHTML=pinSvg(pinOf())+`<img id="s0" src="star0.png" alt="" class="abs" style="left:899px;top:1358px" ${saved?'hidden':''}>`+'<button data-x="star" aria-label="'+T.save+'" style="left:885px;top:1344px;width:132px;height:132px;border-radius:50%"></button><button data-x="exit" aria-label="'+T.close+'" style="left:1017px;top:1344px;width:132px;height:132px;border-radius:50%"></button>'+(!open?'':v==='A'?sheet():v==='D'?vert():horiz(1486));
   
 }
 /* 창은 그대로 두고 바뀐 표시만 갱신 (다시 그리면 창이 깜빡임) */
 const MEMO=()=>`<div class="memo"><div>${T.memo}</div><span>＋ ${T.nick}</span><span>＋ URL</span></div>`;
 function patch(){
-  $('#s0').hidden=!!saved;
+  $('#s0').hidden=!!saved;pinUp();
   st.querySelectorAll('[data-l]').forEach(b=>{const l=L.find(i=>i[0]===b.dataset.l),on=cur().has(l[0]),em=b.querySelector('em');
     if(em)em.textContent=cnt(l);
     if(v==='A'){const c=b.querySelector('.ck');c.classList.toggle('off',!on);c.innerHTML=ck(38,on?'#fff':'#c3c5ca');
@@ -175,6 +192,8 @@ function shut(){clearTimeout(idle);leaving=false;open=false;if(!goal&&v!=='A'&&s
 const finish=(w=0)=>{if(ended)return;clearTimeout(idle);ended=true;const t={ms:Math.round(tDone-t0),ts:tapS,miss,f:taps};setTimeout(()=>onEnd(t),w)};
 function check(){if(hit()&&!open)finish(650)}
 st.addEventListener('click',e=>{
+  if(!ended&&!noteOf&&e.target.closest('[data-x=exit]')){if(open)shut();return view(true)}   /* x: 가게 닫고 지도로 */
+  if(!ended&&closed){if(e.target.closest('[data-x=place]'))view(false);return}
   if(ended||leaving)return;
   if(noteOf){if(e.target.closest('[data-x=noted]'))return noteDone();
     if(!e.target.closest('.note')&&String(vals())===String(notes[noteOf]||['','']))unnote();return} /* 바깥을 누르면 닫되, 쓰던 글이 있으면 지키려고 그대로 둔다 */
@@ -185,7 +204,7 @@ st.addEventListener('click',e=>{
     if(!ms.has(i)){if(multi)set([...ms,i]);else pick(i);patch()}return note(i)}
   if(x==='star'){
     if(open)return slide();
-    open=true;had=!!saved;multi=v!=='A'&&ms.size>1;cleared=false;if(v==='A')sel=new Set(ms);else if(!saved&&v!=='C')set([goal?'my':rec[0]]);
+    open=true;had=!!saved;multi=v!=='A'&&ms.size>1;cleared=false;if(v==='A')sel=new Set(ms);else if(!saved)set([goal?'my':rec[0]]);
     draw();
   }else if(l){
     const from=cur(),off=from.has(l),n=new Set(from);off?n.delete(l):n.add(l);
@@ -204,23 +223,24 @@ st.addEventListener('click',e=>{
   else if(x==='new'){miss++;toast(T.nouse)}
   else miss++;
 });
-function start(ver,g,msg,end){v=ver;goal=g;notes={};noteOf=null;onEnd=end;saved=null;ms=new Set();multi=false;open=ended=false;sel=new Set();taps=miss=0;tDone=null;
+function start(ver,g,msg,end){v=ver;goal=g;closed=false;notes={};noteOf=null;onEnd=end;saved=null;ms=new Set();multi=false;open=ended=false;sel=new Set();taps=miss=0;tDone=null;
   $('#say span').textContent=msg;ui.hidden=true;run.hidden=false;draw();fit();t0=performance.now()}
 function show(h){clearTimeout(idle);run.hidden=true;ui.hidden=false;ui.innerHTML=h;scrollTo(0,0)}
 $('#quit').onclick=()=>back();
 
 /* ---------- 홈: 네 가지를 눌러보기만 한다. 기록은 남기지 않는다 ---------- */
-const TH={ko:{h:'어떤 저장이<br>가장 편할까요?',s:'네 가지를 하나씩 써보고, 제일 편한 방식을 저에게 알려주세요. 별을 눌러 가게를 저장해 보면 돼요.',n:'디자인 제안을 위한 비공식 시안이며 실제 네이버 지도가 아닙니다. 아무것도 기록되지 않아요.',o:'써보기',a:'다시 써보기'},
-en:{h:'Which way of saving feels easiest?',s:'Try all four, then tell me which one you liked best. Just tap the star to save the place.',n:'This is an unofficial design concept, not the real NAVER Map. Nothing is recorded.',o:'Try it',a:'Try again'}};
-function thumb(k){const p={A:[4,22,92,176],B:[4,116,92,28],C:[4,116,92,28],D:[38,116,58,76]}[k];
-  return `<svg viewBox="0 0 100 200" aria-hidden="true"><rect width="100" height="200" rx="10" fill="#dcead9"/><rect y="100" width="100" height="100" fill="#fff"/><rect x="6" y="107" width="44" height="5" rx="2" fill="#9ea2ab"/><circle cx="80" cy="110" r="4" fill="#03a94d"/><rect x="6" y="152" width="88" height="40" rx="5" fill="#e3c9b5"/><rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" rx="6" fill="#0a5cff"/>${k==='C'?[20,40,60,80].map(x=>`<circle cx="${x}" cy="130" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>`).join(''):''}</svg>`}
+const TH={ko:{h:'어떤 저장이<br>가장 편할까요?',s:'세 가지를 하나씩 써보고, 제일 편한 방식을 저에게 알려주세요. 별을 눌러 가게를 저장하고, 지도 위 핀도 봐주세요. x로 가게를 닫고 지도에서 다시 눌러볼 수도 있어요.',n:'디자인 제안을 위한 비공식 시안이며 실제 네이버 지도가 아닙니다. 아무것도 기록되지 않아요.',o:'써보기',a:'다시 써보기'},
+en:{h:'Which way of saving feels easiest?',s:'Try all three, then tell me which one you liked best. Tap the star to save the place and watch its pin on the map. You can also close it with the x, then tap it on the map again.',n:'This is an unofficial design concept, not the real NAVER Map. Nothing is recorded.',o:'Try it',a:'Try again'}};
+function thumb(k){const p={A:[4,22,92,176],B:[4,116,92,28],D:[38,116,58,76]}[k];
+  return `<svg viewBox="0 0 100 200" aria-hidden="true"><rect width="100" height="200" rx="10" fill="#dcead9"/><rect y="100" width="100" height="100" fill="#fff"/><rect x="6" y="107" width="44" height="5" rx="2" fill="#9ea2ab"/><circle cx="80" cy="110" r="4" fill="#03a94d"/><rect x="6" y="152" width="88" height="40" rx="5" fill="#e3c9b5"/><rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" rx="6" fill="#0a5cff"/></svg>`}
 const tried=new Set();
 function home(){const H=TH[lang],L2=(l,x)=>`<button class="sub" data-lang="${l}" aria-pressed="${lang===l}" style="${lang===l?'background:#17181c;color:#fff':''}">${x}</button>`;
   show(`<div class="page"><div class="row" style="margin:0 0 24px">${L2('ko','한국어')}${L2('en','English')}</div><h1>${H.h}</h1><p>${H.s}</p>
-<div style="margin-top:14px">${[...'ABDC'].map(k=>`<button class="try" data-k="${k}">${thumb(k)}<div><b>${V[k]}</b><span>${VD[k]}</span></div><i>${tried.has(k)?H.a:H.o}</i></button>`).join('')}</div>
+<div style="margin-top:14px">${[...'ABD'].map(k=>`<button class="try" data-k="${k}">${thumb(k)}<div><b>${V[k]}</b><span>${VD[k]}</span></div><i>${tried.has(k)?H.a:H.o}</i></button>`).join('')}</div>
 <p class="dim" style="font-size:15px;margin-top:18px">${H.n}</p></div>`);
   ui.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);home()});
   ui.querySelectorAll('.try').forEach(b=>b.onclick=()=>{tried.add(b.dataset.k);start(b.dataset.k,null,V[b.dataset.k],()=>{})})}
+['map.jpg','home.jpg','nav.jpg','ramen-pin.png','meat-pin.png'].forEach(f=>new Image().src=f);
 setLang(/^ko/i.test(navigator.language||'')?'ko':'en');home();
 }
 </script></body></html>
